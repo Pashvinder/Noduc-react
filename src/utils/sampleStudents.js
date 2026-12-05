@@ -13,11 +13,7 @@ const sampleStudents = [
     cgpa: 9.2,
     mood: 'On Fire',
     projects: 6,
-    skills: [
-      { name: 'React', level: 88 },
-      { name: 'JavaScript', level: 92 },
-      { name: 'Node.js', level: 78 },
-    ],
+    skills: [{ name: 'React', level: 88 }, { name: 'JavaScript', level: 92 }, { name: 'Node.js', level: 78 }],
     timeline: [
       { date: '2026-09-12', title: 'SIH Internal Hackathon Winner', description: 'Built campus attendance tracker in 24 hours.' },
       { date: '2026-10-05', title: 'Open Source PR Merged', description: 'Fixed accessibility bug in UI kit.' },
@@ -34,14 +30,8 @@ const sampleStudents = [
     cgpa: 9.4,
     mood: 'Grinding',
     projects: 5,
-    skills: [
-      { name: 'Python', level: 94 },
-      { name: 'Machine Learning', level: 86 },
-      { name: 'SQL', level: 80 },
-    ],
-    timeline: [
-      { date: '2026-09-20', title: 'ML Study Jam Lead', description: 'Mentored 40 first-year students.' },
-    ],
+    skills: [{ name: 'Python', level: 94 }, { name: 'Machine Learning', level: 86 }, { name: 'SQL', level: 80 }],
+    timeline: [{ date: '2026-09-20', title: 'ML Study Jam Lead', description: 'Mentored 40 first-year students.' }],
     createdAt: '2026-09-02T10:00:00Z',
   },
   {
@@ -54,14 +44,8 @@ const sampleStudents = [
     cgpa: 8.1,
     mood: 'Chill',
     projects: 4,
-    skills: [
-      { name: 'C++', level: 85 },
-      { name: 'Embedded Systems', level: 79 },
-      { name: 'IoT', level: 74 },
-    ],
-    timeline: [
-      { date: '2026-08-18', title: 'Robotics Workshop', description: 'Assembled line-follower bot.' },
-    ],
+    skills: [{ name: 'C++', level: 85 }, { name: 'Embedded Systems', level: 79 }, { name: 'IoT', level: 74 }],
+    timeline: [{ date: '2026-08-18', title: 'Robotics Workshop', description: 'Assembled line-follower bot.' }],
     createdAt: '2026-09-03T10:00:00Z',
   },
   {
@@ -74,14 +58,8 @@ const sampleStudents = [
     cgpa: 8.8,
     mood: 'On Fire',
     projects: 7,
-    skills: [
-      { name: 'React', level: 84 },
-      { name: 'CSS', level: 90 },
-      { name: 'Figma', level: 88 },
-    ],
-    timeline: [
-      { date: '2026-10-14', title: 'Design Hackathon Finalist', description: 'Redesigned student portal UX.' },
-    ],
+    skills: [{ name: 'React', level: 84 }, { name: 'CSS', level: 90 }, { name: 'Figma', level: 88 }],
+    timeline: [{ date: '2026-10-14', title: 'Design Hackathon Finalist', description: 'Redesigned student portal UX.' }],
     createdAt: '2026-09-04T10:00:00Z',
   },
   {
@@ -94,14 +72,8 @@ const sampleStudents = [
     cgpa: 7.6,
     mood: 'Burnt Out',
     projects: 3,
-    skills: [
-      { name: 'Java', level: 80 },
-      { name: 'Spring Boot', level: 70 },
-      { name: 'SQL', level: 75 },
-    ],
-    timeline: [
-      { date: '2026-09-25', title: 'Backend API Project', description: 'Created library REST API.' },
-    ],
+    skills: [{ name: 'Java', level: 80 }, { name: 'Spring Boot', level: 70 }, { name: 'SQL', level: 75 }],
+    timeline: [{ date: '2026-09-25', title: 'Backend API Project', description: 'Created library REST API.' }],
     createdAt: '2026-09-05T10:00:00Z',
   },
   {
@@ -114,14 +86,8 @@ const sampleStudents = [
     cgpa: 9.1,
     mood: 'Focused',
     projects: 8,
-    skills: [
-      { name: 'Python', level: 90 },
-      { name: 'React', level: 82 },
-      { name: 'Data Structures', level: 89 },
-    ],
-    timeline: [
-      { date: '2026-10-01', title: 'Summer Internship Completed', description: 'Built analytics dashboard.' },
-    ],
+    skills: [{ name: 'Python', level: 90 }, { name: 'React', level: 82 }, { name: 'Data Structures', level: 89 }],
+    timeline: [{ date: '2026-10-01', title: 'Summer Internship Completed', description: 'Built analytics dashboard.' }],
     createdAt: '2026-09-06T10:00:00Z',
   },
   {
@@ -134,14 +100,8 @@ const sampleStudents = [
     cgpa: 7.9,
     mood: 'Grinding',
     projects: 2,
-    skills: [
-      { name: 'CAD', level: 85 },
-      { name: 'Python', level: 65 },
-      { name: 'MATLAB', level: 72 },
-    ],
-    timeline: [
-      { date: '2026-09-10', title: 'CAD Design Challenge', description: 'Modeled drone chassis.' },
-    ],
+    skills: [{ name: 'CAD', level: 85 }, { name: 'Python', level: 65 }, { name: 'MATLAB', level: 72 }],
+    timeline: [{ date: '2026-09-10', title: 'CAD Design Challenge', description: 'Modeled drone chassis.' }],
     createdAt: '2026-09-07T10:00:00Z',
   },
   {
@@ -154,14 +114,8 @@ const sampleStudents = [
     cgpa: 8.6,
     mood: 'Focused',
     projects: 5,
-    skills: [
-      { name: 'JavaScript', level: 86 },
-      { name: 'Supabase', level: 80 },
-      { name: 'Testing', level: 76 },
-    ],
-    timeline: [
-      { date: '2026-10-18', title: 'Campus Tech Talk', description: 'Presented on automated testing.' },
-    ],
+    skills: [{ name: 'JavaScript', level: 86 }, { name: 'Supabase', level: 80 }, { name: 'Testing', level: 76 }],
+    timeline: [{ date: '2026-10-18', title: 'Campus Tech Talk', description: 'Presented on automated testing.' }],
     createdAt: '2026-09-08T10:00:00Z',
   },
 ];
