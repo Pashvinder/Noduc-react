@@ -1,0 +1,17 @@
+/*
+ * Styles for Pagination bar.
+ * Course concept: Flexbox alignment, CSS variables.
+ */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.pagination-info {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
