@@ -15,6 +15,7 @@ import StudentForm from '../components/StudentForm.jsx';
 import Pagination from '../components/Pagination.jsx';
 import Modal from '../components/Modal.jsx';
 import Button from '../components/Button.jsx';
+import CsvImportButton from '../components/CsvImportButton.jsx';
 import Loader from '../components/Loader.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -108,6 +109,17 @@ function Students() {
     }
   }
 
+  async function handleCsvImport(parsedRows) {
+    try {
+      for (let i = 0; i < parsedRows.length; i += 1) {
+        await addStudent(parsedRows[i]);
+      }
+      showToast(`Imported ${parsedRows.length} students.`);
+    } catch (error) {
+      showToast(error.message || 'CSV import failed.', 'error');
+    }
+  }
+
   const totalPages = Math.max(1, Math.ceil(filteredStudents.length / PAGE_SIZE));
   const startIndex = (currentPage - 1) * PAGE_SIZE;
   const pagedStudents = filteredStudents.slice(startIndex, startIndex + PAGE_SIZE);
@@ -117,10 +129,16 @@ function Students() {
       <header className="page-header">
         <h1>Students ({filteredStudents.length})</h1>
         {isAdmin && (
-          <Button onClick={() => { setEditingStudent(null); setIsFormOpen(true); }}>
-            <Plus size={18} />
-            <span>Add Student</span>
-          </Button>
+          <div className="students-toolbar">
+            <CsvImportButton
+              onImport={handleCsvImport}
+              onError={(msg) => showToast(msg, 'error')}
+            />
+            <Button onClick={() => { setEditingStudent(null); setIsFormOpen(true); }}>
+              <Plus size={18} />
+              <span>Add Student</span>
+            </Button>
+          </div>
         )}
       </header>
 
