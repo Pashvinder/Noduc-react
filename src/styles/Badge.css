@@ -1,0 +1,27 @@
+/*
+ * Styles for Badge achievement pills.
+ * Course concept: Theme tokens for status tones.
+ */
+.badge-pill {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+
+.badge-primary {
+  background-color: var(--accent-soft);
+  color: var(--primary);
+}
+
+.badge-success {
+  background-color: var(--accent-soft);
+  color: var(--success);
+}
+
+.badge-warning {
+  background-color: var(--surface-2);
+  color: var(--warning);
+}

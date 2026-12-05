@@ -1,0 +1,62 @@
+/*
+ * Styles for StudentCard using Flexbox and theme tokens.
+ * Course concept: Flexbox layout, card elevation.
+ */
+.student-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.student-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.student-card-name {
+  font-size: 1.1rem;
+}
+
+.student-card-roll {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.student-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.student-card-cgpa {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.student-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.student-card-link {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.student-card-admin-btns {
+  display: flex;
+  gap: var(--space-2);
+}
