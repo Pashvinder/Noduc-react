@@ -1,0 +1,54 @@
+/*
+ * Design tokens for light and dark themes using the original Nodus palette.
+ * Course concept: CSS custom properties, theming via data-theme attribute.
+ */
+:root,
+[data-theme='light'] {
+  --bg: #f8faf8;
+  --surface: #ffffff;
+  --surface-2: #f0faf4;
+  --border: #dbe7db;
+  --text: #1e231e;
+  --text-muted: #4a594a;
+  --text-on-primary: #ffffff;
+  --primary: #008200;
+  --primary-hover: #006000;
+  --accent: #1a6f3e;
+  --accent-soft: #e8f5e9;
+  --success: #008200;
+  --warning: #b7791f;
+  --danger: #c53030;
+  --danger-soft: #fff5f5;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 8px rgba(0, 130, 0, 0.06);
+  --shadow-md: 0 4px 18px rgba(0, 130, 0, 0.1);
+  --font-body: "Teachers", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: "Space Grotesk", sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+}
+
+[data-theme='dark'] {
+  --bg: #121612;
+  --surface: #1e241e;
+  --surface-2: #262e26;
+  --border: #2e3f2e;
+  --text: #e8ede8;
+  --text-muted: #b8c8b8;
+  --primary: #5cb85c;
+  --primary-hover: #80cc80;
+  --accent: #3a8a3a;
+  --accent-soft: #1a2e1a;
+  --success: #5cb85c;
+  --warning: #ecc94b;
+  --danger: #fc8181;
+  --danger-soft: #2d1b1b;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
