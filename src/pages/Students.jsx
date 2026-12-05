@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useStudents } from '../context/StudentContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import useDebounce from '../hooks/useDebounce.js';
+import { filterAndSortStudents } from '../utils/studentFilters.js';
 import SearchBar from '../components/SearchBar.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import StudentCard from '../components/StudentCard.jsx';
@@ -34,53 +35,17 @@ function Students() {
   const [minCgpa, setMinCgpa] = useState('0');
   const [sortBy, setSortBy] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
-
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [deletingStudent, setDeletingStudent] = useState(null);
-
   const debouncedSearch = useDebounce(searchText, 300);
-
-  const filteredStudents = useMemo(() => {
-    const query = debouncedSearch.trim().toLowerCase();
-    const minScore = Number(minCgpa);
-
-    const list = students.filter((student) => {
-      if (query) {
-        const matchesName = student.name.toLowerCase().includes(query);
-        const matchesRoll = student.rollNo.toLowerCase().includes(query);
-        if (!matchesName && !matchesRoll) {
-          return false;
-        }
-      }
-      if (branch !== 'ALL' && student.branch !== branch) return false;
-      if (semester !== 'ALL' && String(student.semester) !== semester) return false;
-      if (Number(student.cgpa) < minScore) return false;
-      return true;
-    });
-
-    const sorted = [...list];
-    sorted.sort((a, b) => {
-      if (sortBy === 'cgpa-desc') return Number(b.cgpa) - Number(a.cgpa);
-      if (sortBy === 'cgpa-asc') return Number(a.cgpa) - Number(b.cgpa);
-      if (sortBy === 'name-asc') return a.name.localeCompare(b.name);
-      return new Date(b.createdAt) - new Date(a.createdAt);
-    });
-    return sorted;
-  }, [students, debouncedSearch, branch, semester, minCgpa, sortBy]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [debouncedSearch, branch, semester, minCgpa, sortBy]);
-
-  const handleEdit = useCallback((student) => {
-    setEditingStudent(student);
-    setIsFormOpen(true);
-  }, []);
-
-  const handleDelete = useCallback((student) => {
-    setDeletingStudent(student);
-  }, []);
+  const filteredStudents = useMemo(
+    () => filterAndSortStudents(students, { searchQuery: debouncedSearch, branch, semester, minCgpa, sortBy }),
+    [students, debouncedSearch, branch, semester, minCgpa, sortBy]
+  );
+  useEffect(() => { setCurrentPage(1); }, [debouncedSearch, branch, semester, minCgpa, sortBy]);
+  const handleEdit = useCallback((student) => { setEditingStudent(student); setIsFormOpen(true); }, []);
+  const handleDelete = useCallback((student) => { setDeletingStudent(student); }, []);
 
   async function handleFormSubmit(formData) {
     try {
@@ -130,10 +95,7 @@ function Students() {
         <h1>Students ({filteredStudents.length})</h1>
         {isAdmin && (
           <div className="students-toolbar">
-            <CsvImportButton
-              onImport={handleCsvImport}
-              onError={(msg) => showToast(msg, 'error')}
-            />
+            <CsvImportButton onImport={handleCsvImport} onError={(msg) => showToast(msg, 'error')} />
             <Button onClick={() => { setEditingStudent(null); setIsFormOpen(true); }}>
               <Plus size={18} />
               <span>Add Student</span>
