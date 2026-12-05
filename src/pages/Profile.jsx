@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import sampleStudents from '../utils/sampleStudents.js';
+import { useStudents } from '../context/StudentContext.jsx';
 import { calculateBadges } from '../utils/badges.js';
 import MoodTag from '../components/MoodTag.jsx';
 import Tabs from '../components/Tabs.jsx';
@@ -24,8 +24,9 @@ const PROFILE_TABS = [
 function Profile() {
   const { id } = useParams();
   const [activeTab, setActiveTab] = useState('skills');
+  const { students } = useStudents();
 
-  const student = sampleStudents.find((item) => String(item.id) === String(id));
+  const student = students.find((item) => String(item.id) === String(id));
 
   if (!student) {
     return <NotFound message="Student profile not found." />;

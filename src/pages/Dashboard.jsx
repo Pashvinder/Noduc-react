@@ -6,12 +6,15 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Award, BookOpen, TrendingUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import sampleStudents from '../utils/sampleStudents.js';
+import { useStudents } from '../context/StudentContext.jsx';
 import { computeDashboardStats } from '../utils/stats.js';
+import Loader from '../components/Loader.jsx';
+import ErrorMessage from '../components/ErrorMessage.jsx';
 import '../styles/Dashboard.css';
 
-function Dashboard({ students = sampleStudents }) {
+function Dashboard() {
   const { userName, role } = useAuth();
+  const { students, isLoading, errorMessage, reloadStudents } = useStudents();
 
   const stats = useMemo(() => computeDashboardStats(students), [students]);
 
@@ -23,6 +26,8 @@ function Dashboard({ students = sampleStudents }) {
 
   return (
     <section className="page-section">
+      {isLoading && <Loader message="Loading dashboard..." />}
+      {errorMessage && <ErrorMessage message={errorMessage} onRetry={reloadStudents} />}
       <header className="page-header">
         <div>
           <h1>Dashboard</h1>
