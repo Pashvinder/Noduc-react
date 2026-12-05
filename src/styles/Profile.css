@@ -1,0 +1,84 @@
+/*
+ * Styles for Profile page header, stats, and tab panels.
+ * Course concept: Flexbox responsive layout, CSS custom properties.
+ */
+.profile-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.profile-back-link {
+  font-weight: 600;
+}
+
+.profile-wrapped-link {
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.profile-wrapped-link:hover {
+  background-color: var(--primary-hover);
+  color: var(--text-on-primary);
+}
+
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.profile-meta,
+.profile-email {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.profile-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.profile-stat-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.profile-stat-value {
+  font-size: 1.3rem;
+  color: var(--primary);
+}
+
+.profile-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.profile-skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.profile-badges-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .profile-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

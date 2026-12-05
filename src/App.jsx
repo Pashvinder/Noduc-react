@@ -10,6 +10,7 @@ import AppLayout from './components/AppLayout.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Students from './pages/Students.jsx';
+import Profile from './pages/Profile.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 function PlaceholderPage({ title }) {
@@ -31,7 +32,7 @@ function App() {
               <Route element={<AppLayout />}>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/students" element={<Students />} />
-                <Route path="/students/:id" element={<PlaceholderPage title="Profile" />} />
+                <Route path="/students/:id" element={<Profile />} />
                 <Route path="/battle" element={<PlaceholderPage title="Battle Mode" />} />
                 <Route path="/wrapped/:id" element={<PlaceholderPage title="Semester Wrapped" />} />
                 <Route path="/career" element={<PlaceholderPage title="Career Predictor" />} />
