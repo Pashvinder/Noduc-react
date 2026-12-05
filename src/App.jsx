@@ -1,7 +1,8 @@
 /*
- * Root application component wiring Context providers and React Router routes.
- * Course concept: Context API providers, protected routes, 404 wildcard route.
+ * Root application component with lazy-loaded heavy pages and Suspense fallback.
+ * Course concept: React.lazy, Suspense code splitting, Context API, React Router.
  */
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
@@ -9,19 +10,17 @@ import { ToastProvider } from './context/ToastContext.jsx';
 import { StudentProvider } from './context/StudentContext.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import AppLayout from './components/AppLayout.jsx';
+import Loader from './components/Loader.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Students from './pages/Students.jsx';
 import Profile from './pages/Profile.jsx';
 import NotFound from './pages/NotFound.jsx';
 
-function PlaceholderPage({ title }) {
-  return (
-    <section className="page-section">
-      <h1>{title}</h1>
-    </section>
-  );
-}
+const Battle = lazy(() => import('./pages/Battle.jsx'));
+const Wrapped = lazy(() => import('./pages/Wrapped.jsx'));
+const Career = lazy(() => import('./pages/Career.jsx'));
+const Teammates = lazy(() => import('./pages/Teammates.jsx'));
 
 function App() {
   return (
@@ -30,21 +29,23 @@ function App() {
         <ToastProvider>
           <StudentProvider>
             <BrowserRouter>
-              <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route element={<ProtectedRoute />}>
-                  <Route element={<AppLayout />}>
-                    <Route path="/" element={<Dashboard />} />
-                    <Route path="/students" element={<Students />} />
-                    <Route path="/students/:id" element={<Profile />} />
-                    <Route path="/battle" element={<PlaceholderPage title="Battle Mode" />} />
-                    <Route path="/wrapped/:id" element={<PlaceholderPage title="Semester Wrapped" />} />
-                    <Route path="/career" element={<PlaceholderPage title="Career Predictor" />} />
-                    <Route path="/teammates" element={<PlaceholderPage title="Teammate Finder" />} />
+              <Suspense fallback={<Loader message="Loading page..." />}>
+                <Routes>
+                  <Route path="/login" element={<Login />} />
+                  <Route element={<ProtectedRoute />}>
+                    <Route element={<AppLayout />}>
+                      <Route path="/" element={<Dashboard />} />
+                      <Route path="/students" element={<Students />} />
+                      <Route path="/students/:id" element={<Profile />} />
+                      <Route path="/battle" element={<Battle />} />
+                      <Route path="/wrapped/:id" element={<Wrapped />} />
+                      <Route path="/career" element={<Career />} />
+                      <Route path="/teammates" element={<Teammates />} />
+                    </Route>
                   </Route>
-                </Route>
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
             </BrowserRouter>
           </StudentProvider>
         </ToastProvider>
