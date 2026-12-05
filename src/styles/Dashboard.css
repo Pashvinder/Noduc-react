@@ -1,0 +1,105 @@
+/*
+ * Styles for Dashboard stat grid and recent students list.
+ * Course concept: CSS Grid, responsive breakpoints, theme tokens.
+ */
+.dashboard-welcome {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.dashboard-cta {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.dashboard-cta:hover {
+  background-color: var(--primary-hover);
+  color: var(--text-on-primary);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-icon {
+  color: var(--primary);
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 1.4rem;
+  font-family: var(--font-heading);
+}
+
+.recent-heading {
+  font-size: 1.1rem;
+  margin-bottom: var(--space-3);
+}
+
+.recent-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.recent-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.recent-name {
+  display: block;
+  font-weight: 600;
+}
+
+.recent-meta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.recent-cgpa {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+@media (min-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

@@ -1,9 +1,15 @@
 /*
- * Root application component configuring React Router routes.
- * Course concept: React Router (BrowserRouter, Routes, Route, nested layout).
+ * Root application component wiring Context providers and React Router routes.
+ * Course concept: Context API providers, protected routes, 404 wildcard route.
  */
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import AppLayout from './components/AppLayout.jsx';
+import Login from './pages/Login.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import NotFound from './pages/NotFound.jsx';
 
 function PlaceholderPage({ title }) {
   return (
@@ -15,14 +21,27 @@ function PlaceholderPage({ title }) {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<PlaceholderPage title="Dashboard" />} />
-          <Route path="/students" element={<PlaceholderPage title="Students" />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AppLayout />}>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/students" element={<PlaceholderPage title="Students" />} />
+                <Route path="/students/:id" element={<PlaceholderPage title="Profile" />} />
+                <Route path="/battle" element={<PlaceholderPage title="Battle Mode" />} />
+                <Route path="/wrapped/:id" element={<PlaceholderPage title="Semester Wrapped" />} />
+                <Route path="/career" element={<PlaceholderPage title="Career Predictor" />} />
+                <Route path="/teammates" element={<PlaceholderPage title="Teammate Finder" />} />
+              </Route>
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
