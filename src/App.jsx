@@ -1,17 +1,28 @@
 /*
- * Root application component for Nodus Student Profile Management System.
- * Course concept: Functional components, JSX, composition.
+ * Root application component configuring React Router routes.
+ * Course concept: React Router (BrowserRouter, Routes, Route, nested layout).
  */
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import AppLayout from './components/AppLayout.jsx';
+
+function PlaceholderPage({ title }) {
+  return (
+    <section className="page-section">
+      <h1>{title}</h1>
+    </section>
+  );
+}
 
 function App() {
   return (
-    <AppLayout>
-      <section className="page-section">
-        <h1>Nodus — Student Profile Management System</h1>
-        <p>Application shell ready.</p>
-      </section>
-    </AppLayout>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<PlaceholderPage title="Dashboard" />} />
+          <Route path="/students" element={<PlaceholderPage title="Students" />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
