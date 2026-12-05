@@ -1,0 +1,60 @@
+/*
+ * Styles for Battle Mode side-by-side comparison board.
+ * Course concept: Flexbox rows, winner highlight using theme tokens.
+ */
+.battle-selectors {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.battle-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.battle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.battle-row:last-child {
+  border-bottom: none;
+}
+
+.battle-head {
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.battle-cell {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.battle-metric {
+  flex: 1;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.battle-winner {
+  background-color: var(--accent-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .battle-selectors {
+    grid-template-columns: 1fr 1fr;
+  }
+}
