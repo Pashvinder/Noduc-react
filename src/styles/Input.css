@@ -1,0 +1,43 @@
+/*
+ * Styles for Input component using theme CSS variables.
+ * Course concept: Form styling, validation error states.
+ */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.input-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.input-required {
+  color: var(--danger);
+}
+
+.input-field {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s ease;
+}
+
+.input-field:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.input-field-error {
+  border-color: var(--danger);
+}
+
+.input-error-text {
+  font-size: 0.82rem;
+  color: var(--danger);
+}
