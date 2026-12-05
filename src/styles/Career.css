@@ -1,0 +1,48 @@
+/*
+ * Styles for Career Path Predictor page.
+ * Course concept: CSS Grid, responsive layout, theme tokens.
+ */
+.career-select {
+  max-width: 360px;
+}
+
+.career-results {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.career-heading {
+  font-size: 1.1rem;
+  margin-bottom: var(--space-3);
+  color: var(--primary);
+}
+
+.career-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.career-item {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.career-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.career-item p {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+@media (min-width: 768px) {
+  .career-results {
+    grid-template-columns: 1fr 1fr;
+  }
+}
