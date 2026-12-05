@@ -1,0 +1,28 @@
+/*
+ * Styles for StudentForm two-column grid and action buttons.
+ * Course concept: CSS Grid, Flexbox, responsive form layout.
+ */
+.student-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.student-form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.student-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .student-form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
