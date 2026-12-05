@@ -9,6 +9,7 @@ import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import AppLayout from './components/AppLayout.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Students from './pages/Students.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 function PlaceholderPage({ title }) {
@@ -29,7 +30,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
                 <Route path="/" element={<Dashboard />} />
-                <Route path="/students" element={<PlaceholderPage title="Students" />} />
+                <Route path="/students" element={<Students />} />
                 <Route path="/students/:id" element={<PlaceholderPage title="Profile" />} />
                 <Route path="/battle" element={<PlaceholderPage title="Battle Mode" />} />
                 <Route path="/wrapped/:id" element={<PlaceholderPage title="Semester Wrapped" />} />
