@@ -1,0 +1,74 @@
+/*
+ * Styles for Semester Wrapped summary card.
+ * Course concept: CSS Grid, Flexbox, theme tokens.
+ */
+.wrapped-nav {
+  font-weight: 600;
+}
+
+.wrapped-card {
+  background-color: var(--surface);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.wrapped-kicker {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.wrapped-sub {
+  color: var(--text-muted);
+}
+
+.wrapped-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.wrapped-stat {
+  padding: var(--space-4);
+  background-color: var(--surface-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.wrapped-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.wrapped-value {
+  font-size: 1.75rem;
+  color: var(--primary);
+  font-family: var(--font-heading);
+}
+
+.wrapped-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.wrapped-mood,
+.wrapped-badges {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .wrapped-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
