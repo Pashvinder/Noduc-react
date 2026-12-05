@@ -1,0 +1,21 @@
+/*
+ * Responsive grid styles for FilterBar controls.
+ * Course concept: CSS Grid, mobile-first breakpoints.
+ */
+.filter-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .filter-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .filter-bar {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
