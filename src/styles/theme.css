@@ -19,6 +19,7 @@
   --warning: #b7791f;
   --danger: #c53030;
   --danger-soft: #fff5f5;
+  --overlay-bg: rgba(0, 0, 0, 0.5);
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;

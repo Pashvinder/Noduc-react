@@ -1,0 +1,29 @@
+/*
+ * Styles for EmptyState card.
+ * Course concept: Flexbox centering, CSS variables.
+ */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  background-color: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+}
+
+.empty-state-icon {
+  color: var(--text-muted);
+}
+
+.empty-state-title {
+  font-size: 1.05rem;
+}
+
+.empty-state-description {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
