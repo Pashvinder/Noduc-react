@@ -1,0 +1,29 @@
+/*
+ * Styles for AppLayout page container.
+ * Course concept: Responsive container width, mobile-first padding.
+ */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .app-main {
+    padding: var(--space-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-main {
+    padding: var(--space-6) var(--space-5);
+  }
+}
