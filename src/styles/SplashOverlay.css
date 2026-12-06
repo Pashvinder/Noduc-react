@@ -1,0 +1,43 @@
+/*
+ * Splash screen overlay animation copied from original Nodus index.css.
+ * Course concept: CSS keyframe animations, prefers-reduced-motion.
+ */
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--splash-bg);
+  pointer-events: none;
+  animation: splashFade 0.45s ease 1.3s forwards;
+}
+
+.splash-logo {
+  animation: logoBurst 0.95s var(--ease-out) 0.1s both;
+}
+
+.splash-logo img {
+  width: min(50vw, 240px);
+  height: auto;
+  display: block;
+}
+
+@keyframes logoBurst {
+  0% { transform: scale(0.2); opacity: 0; }
+  60% { transform: scale(1.07); opacity: 1; }
+  80% { transform: scale(0.97); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes splashFade {
+  0% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-overlay {
+    display: none;
+  }
+}

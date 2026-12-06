@@ -1,0 +1,96 @@
+/*
+ * Styles for Hall of Fame podium and 4-column Feature Cards on Home.
+ * Course concept: Flexbox podium alignment, CSS Grid, backdrop blur, theme tokens.
+ */
+.hof-section {
+  width: 100%;
+  padding: 56px 6vw 36px;
+  text-align: center;
+}
+
+.section-eyebrow {
+  font-size: clamp(1.35rem, 2.8vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 28px;
+}
+
+.hof-empty { color: var(--text-muted); }
+
+.hof-podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.hof-card {
+  background-color: var(--hof-card-bg);
+  border-radius: var(--radius-lg);
+  padding: 26px 22px 22px;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hof-card:hover { transform: translateY(-6px); }
+.hof-gold { padding-top: 34px; width: 220px; }
+
+.hof-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--hof-text);
+}
+
+.hof-name { color: var(--hof-text); font-weight: 700; font-size: var(--text-base); }
+.hof-cgpa { color: var(--hof-sub); font-size: var(--text-sm); font-weight: 500; }
+
+.features-section {
+  width: 100%;
+  padding: 20px 6vw 64px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.feat-card {
+  background-color: var(--feat-card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--text);
+  backdrop-filter: blur(6px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.feat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.feat-icon { color: var(--primary); }
+.feat-title { font-size: var(--text-lg); font-weight: 700; color: var(--text); }
+.feat-desc { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.5; flex: 1; }
+.feat-cta { font-size: var(--text-xs); font-weight: 600; color: var(--primary); }
+
+@media (min-width: 640px) {
+  .features-section { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1100px) {
+  .features-section { grid-template-columns: repeat(4, 1fr); }
+}

@@ -1,126 +1,31 @@
 /*
- * Styles for the notebook-inspired public Home page using theme tokens only.
- * Course concept: CSS grid-paper background, wobbly organic borders, scroll reveal.
+ * Home page wrapper with notebook paper image background in light mode.
+ * Course concept: Theme-aware background image, responsive attachment.
  */
 .home-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--paper);
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 24px 24px;
+  color: var(--text);
+  background:
+    linear-gradient(var(--paper-veil), var(--paper-veil)),
+    url('../assets/page_bg.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+[data-theme='dark'] .home-page {
+  background: var(--bg);
 }
 
 .home-main {
   flex: 1;
   width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 96px var(--space-4) var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: 56px;
 }
 
-.home-hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-5);
-  align-items: center;
-  padding: var(--space-4) 0;
-}
-
-.home-hero-title {
-  font-size: clamp(2.1rem, 5vw, 3.4rem);
-  line-height: 1.08;
-  max-width: 12ch;
-}
-
-.home-highlight-wrap { position: relative; display: inline-block; color: var(--primary); }
-.home-hero-sub { margin-top: var(--space-3); max-width: 38ch; color: var(--text-muted); font-size: var(--text-lg); }
-
-.home-hero-cta-row {
-  margin-top: var(--space-5);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.home-cta-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 12px 22px;
-  background-color: var(--primary);
-  color: var(--text-on-primary);
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-
-.home-cta-btn:hover { background-color: var(--primary-hover); color: var(--text-on-primary); }
-.home-cta-arrow { transition: transform var(--duration-fast) var(--ease-out); }
-.home-cta-btn:hover .home-cta-arrow { transform: translateX(4px); }
-
-.home-hand-note {
-  font-family: var(--font-hand);
-  font-size: 1.45rem;
-  color: var(--primary);
-  transform: rotate(-3deg);
-}
-
-.home-section-label {
-  font-family: var(--font-hand);
-  font-size: 1.6rem;
-  color: var(--text-muted);
-  margin-bottom: var(--space-4);
-}
-
-.home-inside-scatter { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
-
-.home-note-card {
-  background-color: var(--surface);
-  border: 2px solid var(--border-strong);
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  padding: var(--space-4);
-  box-shadow: var(--shadow-sm);
-}
-
-.tilt-a { transform: rotate(-2deg); }
-.tilt-b { transform: rotate(1.8deg); }
-.tilt-c { transform: rotate(-1.4deg); }
-.tilt-d { transform: rotate(2.2deg); }
-.home-note-title { font-size: var(--text-lg); margin-bottom: var(--space-1); }
-.home-note-desc { color: var(--text-muted); font-size: var(--text-sm); }
-
-.home-map-strip {
-  position: relative;
-  border-top: 2px dashed var(--border-strong);
-  border-bottom: 2px dashed var(--border-strong);
-  padding: var(--space-6) var(--space-4);
-  background-color: var(--surface);
-}
-
-.home-map-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
-.home-map-extras { display: flex; align-items: center; gap: var(--space-4); }
-.home-map-count { font-family: var(--font-hand); font-size: clamp(1.9rem, 4vw, 2.7rem); color: var(--primary); }
-.home-map-sub { margin-top: var(--space-1); color: var(--text-muted); font-size: var(--text-sm); }
-
-.home-reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out); }
-.home-revealed { opacity: 1; transform: translateY(0); }
-
-@media (min-width: 768px) {
-  .home-main { padding: 112px var(--space-5) var(--space-6); gap: 72px; }
-  .home-hero { grid-template-columns: 1fr 1.05fr; gap: var(--space-6); }
-  .home-inside-scatter { grid-template-columns: repeat(2, 1fr); gap: var(--space-5); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-reveal { opacity: 1; transform: none; transition: none; }
-  .home-cta-arrow { transition: none; }
+@media (max-width: 768px) {
+  .home-page {
+    background-attachment: scroll;
+  }
 }

@@ -1,0 +1,138 @@
+/*
+ * Styles for HomeHero split layout, rotating typography, floating doodles, and 3D stage.
+ * Course concept: CSS Grid, 3D perspective transforms, CSS animations.
+ */
+.home-hero-grid {
+  width: 100%;
+  min-height: calc(100vh - 80px);
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  padding-top: 72px;
+}
+
+.hero-left {
+  position: relative;
+  min-height: 410px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px var(--space-5) 36px;
+  overflow: hidden;
+}
+
+.hero-f-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.hero-text-box { font-family: var(--font-heading); }
+
+.hero-text-line {
+  display: block;
+  font-size: clamp(2.4rem, 5.8vw, 5.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.hero-line-top { color: var(--text); }
+.hero-line-bottom { color: var(--primary); }
+.text-line-hidden { opacity: 0; transform: translateY(-10px); }
+.text-line-visible { opacity: 1; transform: translateY(0); }
+
+.hero-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hero-button {
+  width: fit-content;
+  padding: 11px 22px;
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-button:hover { background-color: var(--primary-hover); color: var(--text-on-primary); transform: translateY(-2px); }
+
+.hero-right { display: flex; align-items: center; justify-content: center; padding: 0 var(--space-4) 40px; }
+.hero-shot-wrap { width: 100%; display: flex; justify-content: center; }
+
+.shot-stage {
+  width: min(100%, 620px);
+  position: relative;
+  perspective: 1800px;
+  --rx: 4deg;
+  --ry: -8deg;
+  --tz: 0px;
+}
+
+.shot-img {
+  width: 100%;
+  display: block;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--tz));
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.shot-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+  opacity: var(--glare-o, 0);
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), var(--shot-glare), transparent 35%);
+  transition: opacity 0.3s ease;
+}
+
+.hero-doodle {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+  animation: doodleFloat 18s linear infinite;
+}
+
+[data-theme='dark'] .hero-doodle { filter: invert(0.9) hue-rotate(180deg) brightness(1.08); mix-blend-mode: screen; opacity: 0.45; }
+
+.hero-doodle-plane { left: 28%; top: 8%; width: min(14vw, 130px); }
+.hero-doodle-book { left: 4%; bottom: 4%; width: min(15vw, 140px); }
+.hero-doodle-bulb { right: 68%; top: 10%; width: min(11vw, 105px); }
+.hero-doodle-globe { right: 10%; top: 14%; width: min(11vw, 105px); }
+.hero-doodle-pencil { right: 2%; bottom: 16%; width: min(8vw, 85px); }
+.hero-doodle-formula { left: 38%; bottom: 4%; width: min(16vw, 150px); }
+
+@keyframes doodleFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(3deg); }
+  50% { transform: translateY(-14px) rotate(0deg); }
+  75% { transform: translateY(-8px) rotate(-3deg); }
+}
+
+@media (min-width: 900px) {
+  .home-hero-grid { grid-template-columns: minmax(0, 54%) minmax(0, 46%); padding-top: 84px; }
+  .hero-left { min-height: 540px; justify-content: flex-start; padding-left: 6vw; }
+  .hero-f-content { align-items: flex-start; text-align: left; }
+  .hero-right { padding: var(--space-4) 4vw var(--space-4) var(--space-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-doodle { animation: none; }
+  .shot-img, .hero-text-line { transition: none; }
+}

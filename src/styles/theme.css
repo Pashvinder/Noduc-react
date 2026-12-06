@@ -37,6 +37,15 @@
   --grid-line: rgba(30, 35, 30, 0.06);
   --sticky-bg: #fef7d6;
   --sticky-border: #e4d28b;
+  --paper-veil: rgba(255, 255, 255, 0.35);
+  --splash-bg: #fdfdfd;
+  --shot-glare: rgba(255, 255, 255, 0.22);
+  --hof-card-bg: rgba(0, 130, 0, 0.85);
+  --hof-avatar-bg: rgba(255, 255, 255, 0.22);
+  --hof-ring: rgba(255, 255, 255, 0.55);
+  --hof-text: #ffffff;
+  --hof-sub: rgba(255, 255, 255, 0.88);
+  --feat-card-bg: rgba(255, 255, 255, 0.72);
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -80,6 +89,15 @@
   --grid-line: rgba(232, 237, 232, 0.06);
   --sticky-bg: #262b1c;
   --sticky-border: #495232;
+  --paper-veil: rgba(18, 22, 18, 0.94);
+  --splash-bg: #121612;
+  --shot-glare: rgba(255, 255, 255, 0.14);
+  --hof-card-bg: rgba(34, 88, 42, 0.92);
+  --hof-avatar-bg: rgba(255, 255, 255, 0.16);
+  --hof-ring: rgba(255, 255, 255, 0.4);
+  --hof-text: #ffffff;
+  --hof-sub: rgba(232, 237, 232, 0.86);
+  --feat-card-bg: rgba(27, 33, 27, 0.82);
   --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.32);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
 }

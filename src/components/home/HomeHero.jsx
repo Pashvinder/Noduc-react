@@ -1,88 +1,112 @@
 /*
- * Hero section of the Home page with headline, Dashboard CTA, parallax doodles, and Node Board.
- * Course concept: useRef mousemove parallax, React Router Link, responsive Grid.
+ * Two-column Hero section with rotating phrases, floating doodles, and 3D UI preview.
+ * Course concept: useEffect intervals, useRef mouse 3D CSS variables, Link navigation.
  */
-import { useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { DOODLE_ASSETS, ScribbleUnderline, CurvedArrow, DoodleSticker } from './Doodles.jsx';
-import HomeNodeBoard from './HomeNodeBoard.jsx';
+import planeBw from '../../assets/doodle/flying_plane_bw.png';
+import bookBw from '../../assets/doodle/book_bw.png';
+import bulbBw from '../../assets/doodle/light_bulb_bw.png';
+import formulaBw from '../../assets/doodle/formula_bw.png';
+import globeBw from '../../assets/doodle/globe_bw.png';
+import pencilBw from '../../assets/doodle/pencil_bw.png';
+import previewShot from '../../assets/temp_UI.png';
+import '../../styles/HomeHero.css';
+
+const PHRASES = [
+  ['Manage', 'Student Profiles'],
+  ['Track', 'Academic Progress'],
+  ['View', 'Semester Wrapped'],
+  ['Predict', 'Career Paths'],
+  ['Compare', 'Student Growth'],
+  ['Discover', 'Top Performers'],
+  ['Match', 'Project Teammates'],
+];
 
 function HomeHero() {
-  const heroRef = useRef(null);
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [isFading, setIsFading] = useState(false);
+  const stageRef = useRef(null);
+  const glareRef = useRef(null);
 
   useEffect(() => {
-    const heroNode = heroRef.current;
-    if (!heroNode || typeof window === 'undefined' || !window.matchMedia) {
-      return undefined;
-    }
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return undefined;
 
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isTouch || prefersReduced) {
-      return undefined;
-    }
+    let swapTimer;
+    const interval = window.setInterval(() => {
+      setIsFading(true);
+      swapTimer = window.setTimeout(() => {
+        setPhraseIndex((prev) => (prev + 1) % PHRASES.length);
+        setIsFading(false);
+      }, 420);
+    }, 3000);
 
-    function handleMouseMove(event) {
-      const rect = heroNode.getBoundingClientRect();
-      const dx = event.clientX - (rect.left + rect.width / 2);
-      const dy = event.clientY - (rect.top + rect.height / 2);
-      const items = heroNode.querySelectorAll('[data-depth]');
-      items.forEach((el) => {
-        const depth = Number(el.getAttribute('data-depth')) || 0;
-        const tx = (-dx * depth).toFixed(1);
-        const ty = (-dy * depth).toFixed(1);
-        el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-      });
-    }
-
-    function handleMouseLeave() {
-      const items = heroNode.querySelectorAll('[data-depth]');
-      items.forEach((el) => {
-        el.style.transform = 'translate3d(0, 0, 0)';
-      });
-    }
-
-    heroNode.addEventListener('mousemove', handleMouseMove);
-    heroNode.addEventListener('mouseleave', handleMouseLeave);
     return () => {
-      heroNode.removeEventListener('mousemove', handleMouseMove);
-      heroNode.removeEventListener('mouseleave', handleMouseLeave);
+      window.clearInterval(interval);
+      if (swapTimer) window.clearTimeout(swapTimer);
     };
   }, []);
 
+  function handleStageMove(event) {
+    const stage = stageRef.current;
+    if (!stage || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
+    const rect = stage.getBoundingClientRect();
+    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+    stage.style.setProperty('--rx', `${(4 + ny * -6).toFixed(2)}deg`);
+    stage.style.setProperty('--ry', `${(-8 + nx * 6).toFixed(2)}deg`);
+    stage.style.setProperty('--tz', `${(-Math.max(Math.abs(nx), Math.abs(ny)) * 10).toFixed(2)}px`);
+    if (glareRef.current) {
+      glareRef.current.style.setProperty('--gx', `${((nx + 1) / 2) * 100}%`);
+      glareRef.current.style.setProperty('--gy', `${((ny + 1) / 2) * 100}%`);
+      glareRef.current.style.setProperty('--glare-o', '1');
+    }
+  }
+
+  function handleStageLeave() {
+    if (!stageRef.current) return;
+    stageRef.current.style.setProperty('--rx', '4deg');
+    stageRef.current.style.setProperty('--ry', '-8deg');
+    stageRef.current.style.setProperty('--tz', '0px');
+    if (glareRef.current) glareRef.current.style.setProperty('--glare-o', '0');
+  }
+
+  const [topText, bottomText] = PHRASES[phraseIndex];
+  const lineStateClass = isFading ? 'text-line-hidden' : 'text-line-visible';
+
   return (
-    <section ref={heroRef} className="home-hero">
-      <DoodleSticker src={DOODLE_ASSETS.lightBulb} depth={0.03} className="home-hero-doodle home-hero-doodle-bulb" />
-      <DoodleSticker src={DOODLE_ASSETS.pencilBw} depth={-0.025} className="home-hero-doodle home-hero-doodle-pencil" />
-      <DoodleSticker src={DOODLE_ASSETS.flyingPlaneBw} depth={0.02} className="home-hero-doodle home-hero-doodle-plane" />
-      <DoodleSticker src={DOODLE_ASSETS.formulaBw} depth={-0.02} className="home-hero-doodle home-hero-doodle-formula" />
-
-      <div className="home-hero-copy">
-        <h1 className="home-hero-title">
-          Every student.{' '}
-          <span className="home-highlight-wrap">
-            One map.
-            <ScribbleUnderline />
-          </span>
-        </h1>
-        <p className="home-hero-sub">
-          Keep student profiles, skills, projects, and comparisons in one place.
-        </p>
-        <div className="home-hero-cta-row">
-          <Link to="/dashboard" className="home-cta-btn">
-            <span>Dashboard</span>
-            <ArrowRight size={18} className="home-cta-arrow" />
-          </Link>
-          <CurvedArrow />
-          <span className="home-hand-note">start here</span>
+    <div className="home-hero-grid">
+      <section className="hero-left">
+        <div className="hero-f-content">
+          <h1 className="hero-text-box" aria-live="polite">
+            <span className={`hero-text-line hero-line-top ${lineStateClass}`}>{topText}</span>
+            <span className={`hero-text-line hero-line-bottom ${lineStateClass}`}>{bottomText}</span>
+          </h1>
+          <p className="hero-label">Student Profile Management</p>
+          <Link to="/students" className="hero-button">ADD STUDENT</Link>
         </div>
-      </div>
+        <div className="hero-doodles" aria-hidden="true">
+          <img src={planeBw} className="hero-doodle hero-doodle-plane" alt="" />
+          <img src={bookBw} className="hero-doodle hero-doodle-book" alt="" />
+          <img src={bulbBw} className="hero-doodle hero-doodle-bulb" alt="" />
+          <img src={formulaBw} className="hero-doodle hero-doodle-formula" alt="" />
+          <img src={globeBw} className="hero-doodle hero-doodle-globe" alt="" />
+          <img src={pencilBw} className="hero-doodle hero-doodle-pencil" alt="" />
+        </div>
+      </section>
 
-      <div className="home-hero-board-slot">
-        <HomeNodeBoard />
-      </div>
-    </section>
+      <section className="hero-right">
+        <div className="hero-shot-wrap">
+          <div ref={stageRef} className="shot-stage" onMouseMove={handleStageMove} onMouseLeave={handleStageLeave}>
+            <img src={previewShot} alt="Student profile management interface preview" className="shot-img" />
+            <div ref={glareRef} className="shot-glare" aria-hidden="true" />
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 
