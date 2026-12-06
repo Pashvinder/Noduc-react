@@ -11,8 +11,8 @@ React SPA built for Front End Engineering-II (25CSE0203) using Vite, React Route
 - **Public Notebook Home (`/`):** Floating pill navbar, interactive draggable node board, doodle accents, and role-aware Dashboard link (`/me` for students, `/dashboard` for staff).
 - **Authentication (`/login`, `/signup`, `/forgot-password`, `/reset-password`):** Supabase Auth email + password with salted SHA-256 `localStorage` fallback when Supabase keys are absent, live password strength validator, 5-attempt client lockout (30s), cross-tab sign-out sync, and 30-minute idle sign-out.
 - **Admin (`/dashboard`, `/students`, `/students/:id`, `/admin/users`):** Full student CRUD, CSV import, semester marks/attendance editor with automatic CGPA recalculation, At-Risk student alerts, Department average CGPA SVG chart, and Users page (change roles, link/unlink students, last-admin protection).
-- **User / Viewer (`/dashboard`, `/students`, `/students/:id`, `/battle`, `/career`, `/teammates`, `/wrapped/:id`):** Read-only access across cohort directory, profiles, read-only Semesters tab, Battle Mode, and Groq AI tools.
-- **Student Portal (`/me`, `/me/semester/:sem`, `/me/reports`, `/me/career`, `/me/profile`):** Strictly own-data view with semester tabs up to current semester, rule-based alerts, hand-written SVG charts (SGPA trend, credits, grade distribution, marks with anonymous class averages, internal vs external, attendance with 75% line), goal CGPA planner, Groq study tips, printable reports (`@media print`), CSV export, and self-service editing for photo, skills, timeline, and password.
+- **User / Viewer (`/dashboard`, `/students`, `/students/:id`, `/battle`, `/career`, `/teammates`, `/wrapped/:id/:sem`):** Read-only access across cohort directory, profiles, read-only Semesters tab, Battle Mode, Nodus Wrapped stories, and Groq AI tools.
+- **Student Portal (`/me`, `/me/semester/:sem`, `/me/reports`, `/me/career`, `/me/profile`, `/me/wrapped/:sem`, `/me/wrapped/all`):** Strictly own-data view with semester tabs up to current semester, story-style Nodus Wrapped recaps with music and PNG share cards, rule-based alerts, hand-written SVG charts, goal CGPA planner, Groq study tips, printable reports (`@media print`), CSV export, and self-service editing for photo, skills, timeline, and password.
 
 ## Demo Accounts (Local Fallback Mode)
 
@@ -43,3 +43,10 @@ React SPA built for Front End Engineering-II (25CSE0203) using Vite, React Route
    UPDATE profiles SET role = 'admin' WHERE email = 'your-email@example.com';
    ```
 6. Run locally: `npm run dev`, `npm test`, `npm run lint`, `npm run build`.
+
+## Wrapped Music
+
+- **Track location:** Save a royalty-free, loopable MP3 track (60–120 seconds, under 3 MB) as `public/audio/wrap-theme.mp3`.
+- **Configuration (`src/utils/wrapConfig.js`):** Update `AUDIO_FILE`, `AUDIO_TITLE`, `AUDIO_ARTIST`, `AUDIO_LICENSE`, `AUDIO_BPM`, and `MUSIC_VOLUME` in `src/utils/wrapConfig.js` to match your track; the outro slide credit line reads these constants directly (`Dance Playful Night` by `AleXZavesa`, `Pixabay Content License`, `100 BPM`).
+- **License note:** Always use a royalty-free track whose license permits public web playback (such as Pixabay Content License, YouTube Audio Library, or Free Music Archive) and avoid copyrighted commercial tracks.
+- **Automatic fallback synth:** If `public/audio/wrap-theme.mp3` is missing or audio playback fails, `src/services/fallbackMusic.js` seamlessly plays a generative Web Audio API chord and beat loop at `AUDIO_BPM`.
