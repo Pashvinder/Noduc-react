@@ -38,7 +38,7 @@ function Profile() {
     { id: 'skills', label: 'Skills' },
     { id: 'timeline', label: 'Timeline' },
     { id: 'badges', label: 'Badges' },
-    ...(isAdmin ? [{ id: 'semesters', label: 'Semesters' }] : []),
+    { id: 'semesters', label: 'Semesters' },
   ];
   const badges = calculateBadges(student);
 
@@ -91,8 +91,8 @@ function Profile() {
             </div>
           )}
 
-          {activeTab === 'semesters' && isAdmin && (
-            <ProfileSemestersTab studentId={student.id} student={student} allowEdit />
+          {activeTab === 'semesters' && (
+            <ProfileSemestersTab studentId={student.id} student={student} allowEdit={isAdmin} />
           )}
         </div>
       </div>
