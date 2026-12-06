@@ -1,15 +1,15 @@
 /*
- * Centered floating navbar on Home with all app links, drawer trigger, and a11y controls.
+ * Centered floating navbar on Home with all app links, drawer trigger, and theme toggle.
  * Course concept: Fixed pill nav, React Router NavLink, responsive Drawer, AuthContext.
  */
 import { useState, useRef, useCallback } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu } from 'lucide-react';
+import { Menu, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useTheme } from '../../context/ThemeContext.jsx';
 import Logo from '../Logo.jsx';
 import Drawer from '../layout/Drawer.jsx';
 import ProfileMenu from '../layout/ProfileMenu.jsx';
-import AccessibilityControls from '../layout/AccessibilityControls.jsx';
 import '../../styles/HomeNavbar.css';
 
 const HOME_NAV_LINKS = [
@@ -23,6 +23,7 @@ const HOME_NAV_LINKS = [
 function HomeNavbar() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { role } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const hamburgerRef = useRef(null);
 
   const closeDrawer = useCallback(() => {
@@ -63,7 +64,14 @@ function HomeNavbar() {
           </div>
 
           <div className="home-nav-right">
-            <AccessibilityControls />
+            <button
+              type="button"
+              className="home-nav-theme"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            >
+              {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+            </button>
             {role ? (
               <ProfileMenu />
             ) : (

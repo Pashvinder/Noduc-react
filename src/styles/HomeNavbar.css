@@ -118,6 +118,24 @@
   color: var(--text-on-primary);
 }
 
+.home-nav-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.home-nav-theme:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 @media (min-width: 960px) {
   .home-nav-pill {
     padding: var(--space-2) var(--space-4);

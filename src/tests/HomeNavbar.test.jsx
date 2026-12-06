@@ -1,6 +1,6 @@
 /*
- * UI tests for HomeNavbar route links and accessibility control buttons.
- * Course concept: React Testing Library, MemoryRouter, DOM attribute toggles.
+ * UI tests for HomeNavbar route links and dark/light theme toggle.
+ * Course concept: React Testing Library, MemoryRouter, theme attribute toggle.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
@@ -12,8 +12,7 @@ import HomeNavbar from '../components/home/HomeNavbar.jsx';
 
 beforeEach(() => {
   window.localStorage.clear();
-  document.documentElement.removeAttribute('data-font-scale');
-  document.documentElement.removeAttribute('data-contrast');
+  document.documentElement.removeAttribute('data-theme');
 });
 
 afterEach(() => {
@@ -42,15 +41,10 @@ describe('HomeNavbar', () => {
     expect(screen.getAllByText('Teammates').length).toBeGreaterThan(0);
   });
 
-  it('toggles larger text and high contrast attributes', () => {
+  it('toggles between light and dark theme', () => {
     renderHomeNavbar();
-    const textBtn = screen.getByLabelText('Toggle larger text');
-    const contrastBtn = screen.getByLabelText('Toggle high contrast');
-
-    fireEvent.click(textBtn);
-    expect(document.documentElement.getAttribute('data-font-scale')).toBe('large');
-
-    fireEvent.click(contrastBtn);
-    expect(document.documentElement.getAttribute('data-contrast')).toBe('high');
+    const themeBtn = screen.getByLabelText('Switch to dark mode');
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 });
