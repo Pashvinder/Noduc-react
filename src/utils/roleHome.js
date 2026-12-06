@@ -15,3 +15,9 @@ export function getRoleLabel(role) {
   if (role === 'viewer') return 'User';
   return 'Guest';
 }
+
+export function normalizeAccountType(accountType) {
+  if (accountType === 'student') return 'student';
+  if (accountType === 'admin') return 'admin';
+  return 'viewer';
+}

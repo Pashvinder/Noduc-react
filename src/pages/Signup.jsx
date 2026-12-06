@@ -71,7 +71,7 @@ function Signup() {
         <header className="login-header">
           <Link to="/" className="login-brand-row" aria-label="Nodus home"><Logo size={30} /></Link>
           <h1 className="login-title">Create account</h1>
-          <p className="login-subtitle">Join as Student or User</p>
+          <p className="login-subtitle">Join as Student, User, or Admin</p>
         </header>
 
         {infoMessage ? (
@@ -85,14 +85,28 @@ function Signup() {
             <fieldset className="login-type-fieldset">
               <legend className="input-label">Account type</legend>
               <div className="login-type-options">
-                <label className={isStudentType ? 'login-type-option login-type-option-active' : 'login-type-option'}>
-                  <input type="radio" name="accountType" value="student" checked={isStudentType} onChange={() => setAccountType('student')} />
-                  <span>Student</span>
-                </label>
-                <label className={!isStudentType ? 'login-type-option login-type-option-active' : 'login-type-option'}>
-                  <input type="radio" name="accountType" value="viewer" checked={!isStudentType} onChange={() => setAccountType('viewer')} />
-                  <span>User</span>
-                </label>
+                {[
+                  { value: 'student', label: 'Student' },
+                  { value: 'viewer', label: 'User' },
+                  { value: 'admin', label: 'Admin' },
+                ].map((opt) => {
+                  const selected = accountType === opt.value;
+                  return (
+                    <label
+                      key={opt.value}
+                      className={selected ? 'login-type-option login-type-option-active' : 'login-type-option'}
+                    >
+                      <input
+                        type="radio"
+                        name="accountType"
+                        value={opt.value}
+                        checked={selected}
+                        onChange={() => setAccountType(opt.value)}
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  );
+                })}
               </div>
             </fieldset>
 

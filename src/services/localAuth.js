@@ -3,6 +3,7 @@
  * Course concept: Async auth flows, salted SHA-256 verification, cross-tab storage sync.
  */
 import sampleStudents from '../utils/sampleStudents.js';
+import { normalizeAccountType } from '../utils/roleHome.js';
 import {
   SESSION_KEY,
   createSalt,
@@ -92,7 +93,7 @@ export async function localSignUp({ email, password, fullName, accountType, roll
     throw new Error('Account already exists for this email');
   }
 
-  const safeRole = accountType === 'student' ? 'student' : 'viewer';
+  const safeRole = normalizeAccountType(accountType);
   const salt = createSalt();
   const passwordHash = await hashPassword(String(password || ''), salt);
   const newUser = {

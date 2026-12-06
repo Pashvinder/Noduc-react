@@ -1,5 +1,5 @@
 /*
- * Unit tests for local fallback auth, student claim matching, and last-admin protection.
+ * Unit tests for local fallback auth, admin/student/viewer signup, and admin guards.
  * Course concept: Async unit tests, salted SHA-256 verification, security invariants.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -24,15 +24,24 @@ describe('localAuth fallback and profile guards', () => {
     await expect(localSignIn('missing@nodus.local', 'Admin@Nodus2026')).rejects.toThrow('Wrong email or password');
   });
 
-  it('never creates an admin on signUp and verifies claim matching rules', async () => {
-    const viewerRes = await localSignUp({
-      email: 'newstaff@nodus.local',
-      password: 'StaffUser#2026',
-      fullName: 'New Staff',
+  it('supports admin, viewer, and student signup with roll/email claim matching', async () => {
+    const adminSignup = await localSignUp({
+      email: 'newadmin@nodus.local',
+      password: 'AdminUser#2026',
+      fullName: 'New Admin',
       accountType: 'admin',
       rollNo: '',
     });
-    expect(viewerRes.profile.role).toBe('viewer');
+    expect(adminSignup.profile.role).toBe('admin');
+
+    const fallbackViewer = await localSignUp({
+      email: 'newstaff@nodus.local',
+      password: 'StaffUser#2026',
+      fullName: 'New Staff',
+      accountType: 'unknown-role',
+      rollNo: '',
+    });
+    expect(fallbackViewer.profile.role).toBe('viewer');
 
     const mismatch = await localSignUp({
       email: 'wrongemail@chitkara.edu.in',

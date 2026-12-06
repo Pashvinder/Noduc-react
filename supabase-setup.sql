@@ -85,7 +85,7 @@ LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
   SELECT student_id FROM profiles WHERE id = auth.uid();
 $$;
 
--- Create a profile automatically when a new auth user signs up (never admin)
+-- Create a profile automatically when a new auth user signs up
 CREATE OR REPLACE FUNCTION handle_new_user() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
@@ -95,6 +95,7 @@ BEGIN
     new.raw_user_meta_data->>'full_name',
     new.email,
     CASE
+      WHEN new.raw_user_meta_data->>'account_type' = 'admin' THEN 'admin'
       WHEN new.raw_user_meta_data->>'account_type' = 'student' THEN 'student'
       ELSE 'viewer'
     END

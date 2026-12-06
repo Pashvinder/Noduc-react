@@ -61,7 +61,7 @@ export function toUser(record) {
     email: record.email,
     user_metadata: {
       full_name: record.full_name,
-      account_type: record.role === 'student' ? 'student' : 'viewer',
+      account_type: record.role,
       roll_no: record.pendingRollNo || '',
     },
   };

@@ -38,7 +38,7 @@ React SPA built for Front End Engineering-II (25CSE0203) using Vite, React Route
 2. Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_GROQ_KEY` (optional for local demo fallback).
 3. Run `supabase-setup.sql` in the Supabase SQL Editor to create `students`, `profiles`, `semester_records`, `claim_student`, `class_stats`, `subject_averages`, RLS policies, and update triggers.
 4. In Supabase Auth settings, enable Email provider and add `/reset-password` to Redirect URLs.
-5. Sign up your first account and promote it to Admin in SQL:
+5. Create an Admin account directly on `/signup` (selecting **Admin**) or promote an existing user in SQL / `/admin/users`:
    ```sql
    UPDATE profiles SET role = 'admin' WHERE email = 'your-email@example.com';
    ```

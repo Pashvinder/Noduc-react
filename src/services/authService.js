@@ -12,6 +12,7 @@ import {
   localClaimStudent,
 } from './localAuth.js';
 import { fetchSupabaseProfile, claimSupabaseStudent } from './profileService.js';
+import { normalizeAccountType } from '../utils/roleHome.js';
 
 export async function getInitialSession() {
   if (!isSupabaseConfigured || !supabase) {
@@ -25,7 +26,7 @@ export async function getInitialSession() {
 }
 
 export async function signUpAccount({ email, password, fullName, accountType, rollNo }) {
-  const safeType = accountType === 'student' ? 'student' : 'viewer';
+  const safeType = normalizeAccountType(accountType);
   if (!isSupabaseConfigured || !supabase) {
     return localSignUp({ email, password, fullName, accountType: safeType, rollNo });
   }
