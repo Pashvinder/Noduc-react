@@ -6,44 +6,40 @@
 
 React SPA built for Front End Engineering-II (25CSE0203) using Vite, React Router, Context API, Supabase, and the Groq API.
 
-## Features
+## Roles & Features
 
-- **Public Notebook Home (`/`):** Floating pill navbar, interactive draggable node board, doodle accents, draggable sticky note, and live cohort counts.
-- **Role-Based Access (`/login`):** Admin (add, edit, delete, CSV import) and Viewer (read-only browse, compare, AI tools), with `ProtectedRoute` remembering the requested URL.
-- **Dashboard (`/dashboard`):** Computed stats (total students, average CGPA, top performer, branches), branch breakdown, and recent students with avatars.
-- **Students Directory (`/students`):** Semantic 8-column table with circular avatars, debounced search (300ms), branch/semester/CGPA filters, sorting, pagination (9 per page), photo upload, and CSV import.
-- **Student Profile (`/students/:id`):** Circular photo avatar, CGPA/Projects/Internships stats, skill progress bars, achievement badges, journey timeline, and Semester Wrapped (`/wrapped/:id`).
-- **Battle Mode (`/battle`):** Narrower student selectors with synced roll-number search, 64px avatars, weighted score out of 10 (`CGPA 4, Skills 2, Projects 2, Internships 1.5, Semesters 0.5`), and Winner banner.
-- **AI Tools (Groq):** Career Path Predictor (`/career`) and Teammate Finder (`/teammates`) with loading, error, and retry states.
-- **Navigation & Footer:** Sticky top bar with slide-out hamburger drawer, profile menu (`Switch profile` / `Sign out`), and light/dark theme toggle persisted in `localStorage`.
+- **Public Notebook Home (`/`):** Floating pill navbar, interactive draggable node board, doodle accents, and role-aware Dashboard link (`/me` for students, `/dashboard` for staff).
+- **Authentication (`/login`, `/signup`, `/forgot-password`, `/reset-password`):** Supabase Auth email + password with salted SHA-256 `localStorage` fallback when Supabase keys are absent, live password strength validator, 5-attempt client lockout (30s), cross-tab sign-out sync, and 30-minute idle sign-out.
+- **Admin (`/dashboard`, `/students`, `/students/:id`, `/admin/users`):** Full student CRUD, CSV import, semester marks/attendance editor with automatic CGPA recalculation, At-Risk student alerts, Department average CGPA SVG chart, and Users page (change roles, link/unlink students, last-admin protection).
+- **User / Viewer (`/dashboard`, `/students`, `/students/:id`, `/battle`, `/career`, `/teammates`, `/wrapped/:id`):** Read-only access across cohort directory, profiles, read-only Semesters tab, Battle Mode, and Groq AI tools.
+- **Student Portal (`/me`, `/me/semester/:sem`, `/me/reports`, `/me/career`, `/me/profile`):** Strictly own-data view with semester tabs up to current semester, rule-based alerts, hand-written SVG charts (SGPA trend, credits, grade distribution, marks with anonymous class averages, internal vs external, attendance with 75% line), goal CGPA planner, Groq study tips, printable reports (`@media print`), CSV export, and self-service editing for photo, skills, timeline, and password.
 
-## Setup
+## Demo Accounts (Local Fallback Mode)
 
-1. Install dependencies:
-   ```bash
-   npm install
+**Demo only, not secure** — used automatically only when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are omitted:
+
+| Role | Email | Password | Notes |
+|---|---|---|---|
+| Admin | `admin@nodus.local` | `Admin@Nodus2026` | Full access + Users + Semester editor |
+| User (Viewer) | `viewer@nodus.local` | `Viewer@Nodus2026` | Read-only cohort & AI tools |
+| Student | `aarav.sharma@chitkara.edu.in` | `Student@Nodus2026` | Linked to sample student Aarav Sharma (`2510990101`) |
+
+## Security Notes
+
+- Client-side role checks hide UI. **RLS in Supabase enforces access.**
+- Passwords are never stored by the app. Supabase hashes them. Fallback mode is demo only.
+- Anon key is public by design; the service role key is never used in the frontend.
+- Groq key is visible in the browser (coursework only); real fix is a server proxy.
+- Reset and confirmation emails depend on Supabase email settings.
+
+## Setup & Supabase Migration
+
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_GROQ_KEY` (optional for local demo fallback).
+3. Run `supabase-setup.sql` in the Supabase SQL Editor to create `students`, `profiles`, `semester_records`, `claim_student`, `class_stats`, `subject_averages`, RLS policies, and update triggers.
+4. In Supabase Auth settings, enable Email provider and add `/reset-password` to Redirect URLs.
+5. Sign up your first account and promote it to Admin in SQL:
+   ```sql
+   UPDATE profiles SET role = 'admin' WHERE email = 'your-email@example.com';
    ```
-2. Optional: place your avatar at `src/assets/pashvinder.jpg` (falls back to `PD` initials if omitted).
-3. Copy `.env.example` to `.env` and fill in your keys (optional — the app falls back to `localStorage` sample data and canvas-resized local photo data URLs if Supabase keys are omitted):
-   ```env
-   VITE_SUPABASE_URL=
-   VITE_SUPABASE_ANON_KEY=
-   VITE_GROQ_KEY=
-   ```
-4. Run the development server:
-   ```bash
-   npm run dev
-   ```
-5. Run tests and production build:
-   ```bash
-   npm test
-   npm run build
-   ```
-
-## Supabase Setup
-
-Run `supabase-setup.sql` in the Supabase SQL Editor to create/migrate the `students` table (`photo`, `internships`), create the public `student-photos` storage bucket, and seed sample rows.
-
-## Deployment (Vercel)
-
-`vercel.json` includes a rewrite rule so refreshing nested routes like `/students/1` or `/dashboard` serves `index.html` instead of a 404.
+6. Run locally: `npm run dev`, `npm test`, `npm run lint`, `npm run build`.
