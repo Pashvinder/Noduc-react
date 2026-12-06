@@ -1,24 +1,38 @@
 /*
- * Dashboard page showing summary stat tiles, recent students, and quick tools.
- * Course concept: CSS Grid, useMemo for derived stats, React Router Link.
+ * Dashboard page showing cohort stats, recent students, tools, and Admin extras.
+ * Course concept: CSS Grid, useMemo for derived stats, role-gated Admin insights.
  */
-import { useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Award, BookOpen, TrendingUp, ArrowRight, Swords, Compass, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useStudents } from '../context/StudentContext.jsx';
 import { computeDashboardStats } from '../utils/stats.js';
+import { getAllSemesterRecords } from '../services/semesterService.js';
+import { getRoleLabel } from '../utils/roleHome.js';
 import Avatar from '../components/Avatar.jsx';
 import BranchBreakdown from '../components/BranchBreakdown.jsx';
+import AtRiskCard from '../components/admin/AtRiskCard.jsx';
+import DepartmentCgpaCard from '../components/admin/DepartmentCgpaCard.jsx';
 import Loader from '../components/Loader.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import '../styles/Dashboard.css';
 
 function Dashboard() {
-  const { userName, role } = useAuth();
+  const { userName, role, isAdmin } = useAuth();
   const { students, isLoading, errorMessage, reloadStudents } = useStudents();
+  const [semRecords, setSemRecords] = useState([]);
   const stats = useMemo(() => computeDashboardStats(students), [students]);
+
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    let active = true;
+    getAllSemesterRecords()
+      .then((data) => { if (active) setSemRecords(data); })
+      .catch(() => { if (active) setSemRecords([]); });
+    return () => { active = false; };
+  }, [isAdmin, students]);
 
   const recentStudents = useMemo(() => {
     const copy = [...students];
@@ -50,7 +64,7 @@ function Dashboard() {
         <div>
           <h1>Dashboard</h1>
           <p className="dashboard-welcome">
-            Cohort overview · Signed in as {userName || 'User'} ({role || 'viewer'})
+            Cohort overview · Signed in as {userName || 'User'} ({getRoleLabel(role)})
           </p>
         </div>
         <Link to="/students" className="dashboard-cta">
@@ -87,50 +101,40 @@ function Dashboard() {
       </div>
 
       <div className="dashboard-columns">
-        <section className="card dashboard-panel">
-          <div className="panel-header">
-            <h2>Recent Students</h2>
-            <Link to="/students" className="panel-link">View all</Link>
-          </div>
-          {recentStudents.length === 0 ? (
-            <EmptyState title="No students yet" description="Add students to get started." />
-          ) : (
-            <ul className="recent-list">
-              {recentStudents.map((student) => (
-                <li key={student.id} className="recent-item">
-                  <div className="recent-left">
-                    <Avatar src={student.photo} name={student.name} size={36} />
-                    <div className="recent-info">
-                      <Link to={`/students/${student.id}`} className="recent-name">{student.name}</Link>
-                      <span className="recent-meta">{student.rollNo} · {student.branch} · Sem {student.semester}</span>
+        <div className="dashboard-aside">
+          <section className="card dashboard-panel">
+            <div className="panel-header"><h2>Recent Students</h2><Link to="/students" className="panel-link">View all</Link></div>
+            {recentStudents.length === 0 ? (
+              <EmptyState title="No students yet" description="Add students to get started." />
+            ) : (
+              <ul className="recent-list">
+                {recentStudents.map((student) => (
+                  <li key={student.id} className="recent-item">
+                    <div className="recent-left">
+                      <Avatar src={student.photo} name={student.name} size={36} />
+                      <div className="recent-info">
+                        <Link to={`/students/${student.id}`} className="recent-name">{student.name}</Link>
+                        <span className="recent-meta">{student.rollNo} · {student.branch} · Sem {student.semester}</span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="recent-right">
-                    <span className="recent-cgpa tabular-nums">CGPA {student.cgpa}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                    <div className="recent-right"><span className="recent-cgpa tabular-nums">CGPA {student.cgpa}</span></div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          {isAdmin && <AtRiskCard students={students} records={semRecords} />}
+        </div>
 
         <aside className="dashboard-aside">
           <BranchBreakdown items={branchBreakdown} />
+          {isAdmin && <DepartmentCgpaCard students={students} />}
           <section className="card dashboard-panel">
             <div className="panel-header"><h2>Workspace Tools</h2></div>
             <div className="quick-tools">
-              <Link to="/battle" className="quick-tool-link">
-                <Swords size={18} className="quick-tool-icon" />
-                <div><span className="quick-tool-title">Battle Mode</span><span className="quick-tool-desc">Compare two students side by side</span></div>
-              </Link>
-              <Link to="/career" className="quick-tool-link">
-                <Compass size={18} className="quick-tool-icon" />
-                <div><span className="quick-tool-title">Career Predictor</span><span className="quick-tool-desc">Role fit and skill gap analysis</span></div>
-              </Link>
-              <Link to="/teammates" className="quick-tool-link">
-                <UserPlus size={18} className="quick-tool-icon" />
-                <div><span className="quick-tool-title">Teammate Finder</span><span className="quick-tool-desc">Match students to a project idea</span></div>
-              </Link>
+              <Link to="/battle" className="quick-tool-link"><Swords size={18} className="quick-tool-icon" /><div><span className="quick-tool-title">Battle Mode</span><span className="quick-tool-desc">Compare two students side by side</span></div></Link>
+              <Link to="/career" className="quick-tool-link"><Compass size={18} className="quick-tool-icon" /><div><span className="quick-tool-title">Career Predictor</span><span className="quick-tool-desc">Role fit and skill gap analysis</span></div></Link>
+              <Link to="/teammates" className="quick-tool-link"><UserPlus size={18} className="quick-tool-icon" /><div><span className="quick-tool-title">Teammate Finder</span><span className="quick-tool-desc">Match students to a project idea</span></div></Link>
             </div>
           </section>
         </aside>
