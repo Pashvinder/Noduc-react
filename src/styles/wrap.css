@@ -129,6 +129,14 @@
   }
 }
 
+.wrap-reduced,
+.wrap-reduced *,
+.wrap-reduced .wrap-slide-viewport,
+.wrap-reduced .wrap-reveal,
+.wrap-reduced .wrap-stamp,
+.wrap-reduced .wrap-doodle,
+.wrap-reduced .wrap-progress-fill-active { animation: none; transition: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .wrap-slide-viewport, .wrap-reveal, .wrap-stamp, .wrap-doodle, .wrap-progress-fill-active { animation: none; }
+  .wrap-frame, .wrap-slide-viewport, .wrap-reveal, .wrap-stamp, .wrap-doodle, .wrap-progress-fill-active { animation: none; transition: none; }
 }

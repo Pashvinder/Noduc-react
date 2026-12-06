@@ -139,3 +139,9 @@
   font-size: var(--text-lg);
   font-weight: 700;
 }
+
+.wrap-reduced .wrap-start-btn { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap-start-btn { transition: none; }
+}
