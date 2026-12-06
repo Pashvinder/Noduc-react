@@ -2,11 +2,67 @@
  * Styles for Teammate Finder form and match cards.
  * Course concept: CSS Grid, Flexbox, responsive layout.
  */
+.teammates-subtitle {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.teammates-search-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .teammates-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  max-width: 640px;
+  max-width: 680px;
+}
+
+.teammates-form-actions {
+  display: flex;
+  align-items: center;
+}
+
+.teammates-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.teammates-examples-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.teammates-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.teammates-chip {
+  min-height: 34px;
+  padding: 4px var(--space-3);
+  background-color: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.teammates-chip:hover {
+  border-color: var(--primary);
+  background-color: var(--accent-soft);
+  color: var(--primary);
 }
 
 .teammates-grid {
@@ -21,13 +77,37 @@
   gap: var(--space-2);
 }
 
+.teammate-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
 .teammate-name {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+}
+
+.teammate-profile-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+.teammate-profile-link:hover {
+  background-color: var(--surface-2);
+  color: var(--primary);
 }
 
 .teammate-reason {
   color: var(--text-muted);
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  max-width: 60ch;
 }
 
 @media (min-width: 768px) {

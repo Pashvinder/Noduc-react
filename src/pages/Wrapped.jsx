@@ -3,10 +3,13 @@
  * Course concept: React Router useParams, computed summary stats.
  */
 import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft, Printer } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { calculateBadges } from '../utils/badges.js';
 import Badge from '../components/Badge.jsx';
 import MoodTag from '../components/MoodTag.jsx';
+import SkillBar from '../components/SkillBar.jsx';
+import Button from '../components/Button.jsx';
 import NotFound from './NotFound.jsx';
 import '../styles/Wrapped.css';
 
@@ -21,19 +24,29 @@ function Wrapped() {
   }
 
   const badges = calculateBadges(student);
-  const skills = Array.isArray(student.skills) ? student.skills : [];
+  const skills = Array.isArray(student.skills)
+    ? [...student.skills].sort((a, b) => Number(b.level) - Number(a.level))
+    : [];
+  const topSkills = skills.slice(0, 3);
 
   return (
     <section className="page-section">
       <div className="wrapped-nav">
-        <Link to={`/students/${student.id}`}>Back to Profile</Link>
+        <Link to={`/students/${student.id}`} className="wrapped-back-link">
+          <ArrowLeft size={16} />
+          <span>Back to Profile</span>
+        </Link>
+        <Button variant="secondary" size="small" onClick={() => window.print()}>
+          <Printer size={15} />
+          <span>Print Summary</span>
+        </Button>
       </div>
 
       <article className="wrapped-card">
         <header className="wrapped-header">
-          <span className="wrapped-kicker">Semester {student.semester} Wrapped</span>
+          <span className="wrapped-kicker">Semester {student.semester} Summary</span>
           <h1>{student.name}</h1>
-          <p className="wrapped-sub">
+          <p className="wrapped-sub tabular-nums">
             {student.branch} · {student.rollNo}
           </p>
         </header>
@@ -41,17 +54,28 @@ function Wrapped() {
         <div className="wrapped-grid">
           <div className="wrapped-stat">
             <span className="wrapped-label">Current CGPA</span>
-            <strong className="wrapped-value">{student.cgpa}</strong>
+            <strong className="wrapped-value tabular-nums">{student.cgpa}</strong>
           </div>
           <div className="wrapped-stat">
             <span className="wrapped-label">Skills Tracked</span>
-            <strong className="wrapped-value">{skills.length}</strong>
+            <strong className="wrapped-value tabular-nums">{skills.length}</strong>
           </div>
           <div className="wrapped-stat">
             <span className="wrapped-label">Projects Shipped</span>
-            <strong className="wrapped-value">{student.projects || 0}</strong>
+            <strong className="wrapped-value tabular-nums">{student.projects || 0}</strong>
           </div>
         </div>
+
+        {topSkills.length > 0 && (
+          <div className="wrapped-skills">
+            <span className="wrapped-label">Top Skills</span>
+            <div className="wrapped-skills-list">
+              {topSkills.map((skill) => (
+                <SkillBar key={skill.name} name={skill.name} level={skill.level} />
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="wrapped-footer">
           <div>

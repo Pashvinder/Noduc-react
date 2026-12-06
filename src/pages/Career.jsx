@@ -3,9 +3,11 @@
  * Course concept: useEffect, async/await, loading/error/empty states, third-party API.
  */
 import { useState, useEffect, useCallback } from 'react';
+import { RefreshCw } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { predictCareer } from '../services/groq.js';
 import Select from '../components/Select.jsx';
+import Button from '../components/Button.jsx';
 import Loader from '../components/Loader.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -50,24 +52,46 @@ function Career() {
     );
   }
 
-  const options = students.map((s) => ({ value: String(s.id), label: s.name }));
+  const options = students.map((s) => ({ value: String(s.id), label: `${s.name} (${s.branch})` }));
   const roles = result && Array.isArray(result.roles) ? result.roles : [];
   const gaps = result && Array.isArray(result.skillGaps) ? result.skillGaps : [];
+  const topSkills = Array.isArray(selectedStudent.skills)
+    ? selectedStudent.skills.slice(0, 4).map((s) => s.name)
+    : [];
 
   return (
     <section className="page-section">
       <header className="page-header">
-        <h1>Career Path Predictor</h1>
+        <div>
+          <h1>Career Path Predictor</h1>
+          <p className="career-subtitle">Role recommendations and skill gaps based on student profile</p>
+        </div>
+        <Button variant="secondary" size="small" onClick={loadPrediction} disabled={isLoading}>
+          <RefreshCw size={15} />
+          <span>{isLoading ? 'Analyzing...' : 'Refresh Analysis'}</span>
+        </Button>
       </header>
 
-      <div className="career-select">
-        <Select
-          id="career-student"
-          label="Select Student"
-          value={String(selectedStudent.id)}
-          onChange={(e) => setSelectedId(e.target.value)}
-          options={options}
-        />
+      <div className="card career-controls-card">
+        <div className="career-select">
+          <Select
+            id="career-student"
+            label="Select Student"
+            value={String(selectedStudent.id)}
+            onChange={(e) => setSelectedId(e.target.value)}
+            options={options}
+          />
+        </div>
+        <div className="career-student-summary">
+          <span className="tabular-nums">
+            <strong>{selectedStudent.branch}</strong> · Sem {selectedStudent.semester} · CGPA {selectedStudent.cgpa}
+          </span>
+          {topSkills.length > 0 && (
+            <span className="career-skills-preview">
+              Skills: {topSkills.join(', ')}
+            </span>
+          )}
+        </div>
       </div>
 
       {isLoading && <Loader message="Analyzing student profile..." />}
