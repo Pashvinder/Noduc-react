@@ -2,8 +2,9 @@
  * Student profile detail page with dynamic :id param and tabbed sections.
  * Course concept: React Router useParams, Tabs, calculated badges, conditional rendering.
  */
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft, Sparkles } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { calculateBadges } from '../utils/badges.js';
 import MoodTag from '../components/MoodTag.jsx';
@@ -21,6 +22,16 @@ const PROFILE_TABS = [
   { id: 'badges', label: 'Badges' },
 ];
 
+function getInitials(name) {
+  if (!name) return '?';
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+}
+
 function Profile() {
   const { id } = useParams();
   const [activeTab, setActiveTab] = useState('skills');
@@ -28,40 +39,53 @@ function Profile() {
 
   const student = students.find((item) => String(item.id) === String(id));
 
+  const sortedSkills = useMemo(() => {
+    if (!student || !Array.isArray(student.skills)) return [];
+    return [...student.skills].sort((a, b) => Number(b.level) - Number(a.level));
+  }, [student]);
+
   if (!student) {
     return <NotFound message="Student profile not found." />;
   }
 
   const badges = calculateBadges(student);
-  const skills = Array.isArray(student.skills) ? student.skills : [];
 
   return (
     <section className="page-section">
       <div className="profile-nav">
         <Link to="/students" className="profile-back-link">
-          Back to Students
+          <ArrowLeft size={16} />
+          <span>Back to Students</span>
         </Link>
         <Link to={`/wrapped/${student.id}`} className="profile-wrapped-link">
-          Semester Wrapped
+          <Sparkles size={15} />
+          <span>Semester Wrapped</span>
         </Link>
       </div>
 
       <header className="card profile-header">
-        <div className="profile-identity">
-          <h1>{student.name}</h1>
-          <p className="profile-meta">
-            {student.rollNo} · {student.branch} · Semester {student.semester}
-          </p>
-          <p className="profile-email">{student.email}</p>
+        <div className="profile-identity-wrap">
+          <span className="profile-avatar" aria-hidden="true">
+            {getInitials(student.name)}
+          </span>
+          <div className="profile-identity">
+            <h1>{student.name}</h1>
+            <p className="profile-meta tabular-nums">
+              {student.rollNo} · {student.branch} · Semester {student.semester}
+            </p>
+            <a href={`mailto:${student.email}`} className="profile-email">
+              {student.email}
+            </a>
+          </div>
         </div>
         <div className="profile-stats">
-          <div className="profile-cgpa">
+          <div className="profile-stat-box">
             <span className="profile-stat-label">CGPA</span>
-            <strong className="profile-stat-value">{student.cgpa}</strong>
+            <strong className="profile-stat-value tabular-nums">{student.cgpa}</strong>
           </div>
-          <div className="profile-projects">
+          <div className="profile-stat-box">
             <span className="profile-stat-label">Projects</span>
-            <strong className="profile-stat-value">{student.projects || 0}</strong>
+            <strong className="profile-stat-value tabular-nums">{student.projects || 0}</strong>
           </div>
           <MoodTag mood={student.mood} />
         </div>
@@ -73,10 +97,10 @@ function Profile() {
         <div className="profile-tab-panel" role="tabpanel">
           {activeTab === 'skills' && (
             <div className="profile-skills-list">
-              {skills.length === 0 ? (
-                <EmptyState title="No skills listed" />
+              {sortedSkills.length === 0 ? (
+                <EmptyState title="No skills listed" description="Edit this student to add skills and proficiency levels." />
               ) : (
-                skills.map((skill) => (
+                sortedSkills.map((skill) => (
                   <SkillBar key={skill.name} name={skill.name} level={skill.level} />
                 ))
               )}

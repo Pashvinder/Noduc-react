@@ -2,10 +2,64 @@
  * Styles for Students directory controls and responsive card grid.
  * Course concept: CSS Grid, mobile-first breakpoints (768px, 1024px).
  */
+.students-subtitle {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
 .students-controls {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.students-search-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.students-search-wrap {
+  flex: 1;
+}
+
+.students-view-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--surface);
+}
+
+.view-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.view-toggle-btn:hover {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+.view-toggle-active {
+  background-color: var(--accent-soft);
+  color: var(--primary);
 }
 
 .students-toolbar {
@@ -18,10 +72,98 @@
 .students-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-4);
+  gap: var(--space-3);
+}
+
+.students-table-wrap {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.students-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.students-table th {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface-2);
+  white-space: nowrap;
+}
+
+.students-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.students-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.students-table tbody tr:hover {
+  background-color: var(--surface-2);
+}
+
+.table-student-link {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.table-student-link:hover {
+  color: var(--primary);
+}
+
+.table-muted {
+  color: var(--text-muted);
+}
+
+.table-cgpa {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.text-right {
+  text-align: right;
+}
+
+.table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.table-view-link {
+  padding: 4px var(--space-2);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
+
+.delete-confirm-copy {
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: var(--space-4);
+  max-width: 55ch;
 }
 
 @media (min-width: 768px) {
+  .students-search-row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .students-view-actions {
+    justify-content: flex-end;
+  }
+
   .students-grid {
     grid-template-columns: repeat(2, 1fr);
   }
