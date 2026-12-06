@@ -1,17 +1,56 @@
 /*
- * Rule-based alert cards and unlinked-student notice for student views.
- * Course concept: Conditional rendering, non-color-only icons, reusable alerts.
+ * Rule-based alert cards and self-service onboarding card for unlinked students.
+ * Course concept: Conditional rendering, non-color-only icons, reusable onboarding.
  */
+import { useState } from 'react';
 import { AlertTriangle, Info, AlertOctagon } from 'lucide-react';
-import EmptyState from '../EmptyState.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
+import Button from '../Button.jsx';
+import StudentSignupFields, {
+  INITIAL_STUDENT_DETAILS,
+  validateStudentDetails,
+} from '../auth/StudentSignupFields.jsx';
+import '../../styles/Login.css';
 
 export function UnlinkedStudentNotice() {
+  const { completeStudentProfile } = useAuth();
+  const { showToast } = useToast();
+  const [details, setDetails] = useState(INITIAL_STUDENT_DETAILS);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const canSave = validateStudentDetails(details) && !saving;
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!canSave) return;
+    setError('');
+    setSaving(true);
+    try {
+      await completeStudentProfile(details);
+      showToast('Student profile created');
+    } catch (err) {
+      setError(err.message || 'Could not create profile');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <section className="page-section">
-      <EmptyState
-        title="Account not linked"
-        description="Contact admin to link your roll number to a student record."
-      />
+      <form onSubmit={handleSubmit} className="card portal-panel" noValidate>
+        <div>
+          <h1>Complete your student profile</h1>
+          <p className="student-portal-meta">Fill in your academic details to unlock analytics and appear in the directory.</p>
+        </div>
+        {error && <div className="login-alert login-alert-error" role="alert">{error}</div>}
+        <StudentSignupFields details={details} onChange={setDetails} />
+        <div>
+          <Button type="submit" variant="primary" size="small" disabled={!canSave}>
+            {saving ? 'Saving...' : 'Create profile'}
+          </Button>
+        </div>
+      </form>
     </section>
   );
 }

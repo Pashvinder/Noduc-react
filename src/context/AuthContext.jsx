@@ -15,6 +15,7 @@ import {
   updateAccountPassword,
   claimStudentForUser,
 } from '../services/authService.js';
+import { onboardStudentAccount } from '../services/studentOnboarding.js';
 
 const AuthContext = createContext(null);
 
@@ -32,9 +33,7 @@ export function AuthProvider({ children }) {
         setProfile(session ? session.profile : null);
       })
       .catch(() => {
-        if (!mounted) return;
-        setUser(null);
-        setProfile(null);
+        if (mounted) { setUser(null); setProfile(null); }
       })
       .finally(() => {
         if (mounted) setIsLoading(false);
@@ -51,10 +50,7 @@ export function AuthProvider({ children }) {
         }
       }
       window.addEventListener('storage', handleStorage);
-      return () => {
-        mounted = false;
-        window.removeEventListener('storage', handleStorage);
-      };
+      return () => { mounted = false; window.removeEventListener('storage', handleStorage); };
     }
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
@@ -73,15 +69,11 @@ export function AuthProvider({ children }) {
         if (mounted) setProfile(null);
       }
     });
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
+    return () => { mounted = false; subscription.unsubscribe(); };
   }, []);
 
-  const signUp = useCallback(async (email, password, fullName, accountType, rollNo = '') => {
-    const res = await signUpAccount({ email, password, fullName, accountType, rollNo });
+  const signUp = useCallback(async (email, password, fullName, accountType, rollNo = '', studentDetails = null) => {
+    const res = await signUpAccount({ email, password, fullName, accountType, rollNo, studentDetails });
     if (!res.needsConfirmation) {
       setUser(res.user);
       setProfile(res.profile);
@@ -120,12 +112,24 @@ export function AuthProvider({ children }) {
     return claimedId;
   }, [user, refreshProfile]);
 
+  const completeStudentProfile = useCallback(async (details) => {
+    if (!user) return null;
+    const createdId = await onboardStudentAccount({
+      userId: user.id,
+      fullName: (profile && profile.full_name) || user.email,
+      email: user.email,
+      details,
+    });
+    if (createdId) await refreshProfile();
+    return createdId;
+  }, [user, profile, refreshProfile]);
+
   const role = profile ? profile.role : null;
   const userName = profile ? profile.full_name || (user && user.email) || '' : '';
   const value = {
     user, profile, isLoading, role, userName,
     isAdmin: role === 'admin', isStudent: role === 'student', isViewer: role === 'viewer',
-    signUp, signIn, signOut, sendResetEmail, updatePassword, refreshProfile, claimStudent,
+    signUp, signIn, signOut, sendResetEmail, updatePassword, refreshProfile, claimStudent, completeStudentProfile,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

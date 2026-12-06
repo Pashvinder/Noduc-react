@@ -1,6 +1,6 @@
 /*
  * Unified auth operations routing between Supabase Auth and local fallback auth.
- * Course concept: Service abstraction, async/await, Supabase Auth API.
+ * Course concept: Service abstraction, async/await, automatic student onboarding.
  */
 import { supabase, isSupabaseConfigured } from './supabase.js';
 import {
@@ -12,6 +12,7 @@ import {
   localClaimStudent,
 } from './localAuth.js';
 import { fetchSupabaseProfile, claimSupabaseStudent } from './profileService.js';
+import { onboardStudentAccount, normalizeStudentDetails } from './studentOnboarding.js';
 import { normalizeAccountType } from '../utils/roleHome.js';
 
 export async function getInitialSession() {
@@ -25,19 +26,30 @@ export async function getInitialSession() {
   return { user: authUser, profile };
 }
 
-export async function signUpAccount({ email, password, fullName, accountType, rollNo }) {
+export async function signUpAccount({ email, password, fullName, accountType, rollNo, studentDetails = null }) {
   const safeType = normalizeAccountType(accountType);
+  const details = safeType === 'student'
+    ? normalizeStudentDetails({ ...(studentDetails || {}), rollNo: studentDetails?.rollNo || rollNo })
+    : null;
+
   if (!isSupabaseConfigured || !supabase) {
-    return localSignUp({ email, password, fullName, accountType: safeType, rollNo });
+    return localSignUp({ email, password, fullName, accountType: safeType, rollNo, studentDetails: details });
   }
 
   const cleanEmail = String(email || '').trim();
   const cleanName = String(fullName || '').trim();
-  const cleanRoll = String(rollNo || '').trim();
+  const cleanRoll = details ? details.rollNo : '';
   const { data, error } = await supabase.auth.signUp({
     email: cleanEmail,
     password,
-    options: { data: { full_name: cleanName, account_type: safeType, roll_no: cleanRoll } },
+    options: {
+      data: {
+        full_name: cleanName,
+        account_type: safeType,
+        roll_no: cleanRoll,
+        student_details: details,
+      },
+    },
   });
   if (error) throw new Error(error.message || 'Sign up failed.');
   if (!data.session) {
@@ -45,14 +57,12 @@ export async function signUpAccount({ email, password, fullName, accountType, ro
   }
 
   let profile = await fetchSupabaseProfile(data.user.id);
-  let claimFailed = false;
   if (safeType === 'student' && cleanRoll && profile && !profile.student_id) {
-    const claimedId = await claimSupabaseStudent(cleanRoll);
-    await supabase.auth.updateUser({ data: { roll_no: '' } });
-    if (claimedId) profile = await fetchSupabaseProfile(data.user.id);
-    else claimFailed = true;
+    await onboardStudentAccount({ userId: data.user.id, fullName: cleanName, email: cleanEmail, details });
+    await supabase.auth.updateUser({ data: { roll_no: '', student_details: null } });
+    profile = await fetchSupabaseProfile(data.user.id);
   }
-  return { user: data.user, profile, needsConfirmation: false, claimFailed };
+  return { user: data.user, profile, needsConfirmation: false, claimFailed: false };
 }
 
 export async function signInAccount(email, password) {
@@ -68,22 +78,30 @@ export async function signInAccount(email, password) {
 
   let profile = await fetchSupabaseProfile(data.user.id);
   let claimFailed = false;
-  const pendingRoll = data.user && data.user.user_metadata ? data.user.user_metadata.roll_no : '';
-  if (profile && profile.role === 'student' && !profile.student_id && pendingRoll) {
-    const claimedId = await claimSupabaseStudent(pendingRoll);
-    await supabase.auth.updateUser({ data: { roll_no: '' } });
-    if (claimedId) profile = await fetchSupabaseProfile(data.user.id);
-    else claimFailed = true;
+  const meta = data.user && data.user.user_metadata ? data.user.user_metadata : {};
+  if (profile && profile.role === 'student' && !profile.student_id) {
+    if (meta.student_details && meta.student_details.rollNo) {
+      await onboardStudentAccount({
+        userId: data.user.id,
+        fullName: profile.full_name || meta.full_name,
+        email: data.user.email,
+        details: meta.student_details,
+      });
+      await supabase.auth.updateUser({ data: { roll_no: '', student_details: null } });
+      profile = await fetchSupabaseProfile(data.user.id);
+    } else if (meta.roll_no) {
+      const claimedId = await claimSupabaseStudent(meta.roll_no);
+      await supabase.auth.updateUser({ data: { roll_no: '' } });
+      if (claimedId) profile = await fetchSupabaseProfile(data.user.id);
+      else claimFailed = true;
+    }
   }
   return { user: data.user, profile, claimFailed };
 }
 
 export async function signOutAccount() {
-  if (isSupabaseConfigured && supabase) {
-    await supabase.auth.signOut();
-  } else {
-    localSignOut();
-  }
+  if (isSupabaseConfigured && supabase) await supabase.auth.signOut();
+  else localSignOut();
 }
 
 export async function sendPasswordReset(email) {
@@ -94,9 +112,7 @@ export async function sendPasswordReset(email) {
 }
 
 export async function updateAccountPassword(newPassword) {
-  if (!isSupabaseConfigured || !supabase) {
-    return localUpdatePassword(newPassword);
-  }
+  if (!isSupabaseConfigured || !supabase) return localUpdatePassword(newPassword);
   const { error } = await supabase.auth.updateUser({ password: newPassword });
   if (error) throw new Error(error.message || 'Could not update password.');
   return undefined;
@@ -104,8 +120,6 @@ export async function updateAccountPassword(newPassword) {
 
 export async function claimStudentForUser(userId, rollNo) {
   if (!userId) return null;
-  if (!isSupabaseConfigured || !supabase) {
-    return localClaimStudent(userId, rollNo);
-  }
+  if (!isSupabaseConfigured || !supabase) return localClaimStudent(userId, rollNo);
   return claimSupabaseStudent(rollNo);
 }

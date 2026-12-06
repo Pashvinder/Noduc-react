@@ -21,6 +21,10 @@
   box-shadow: var(--shadow-md);
 }
 
+.login-card-wide {
+  max-width: 540px;
+}
+
 .login-header {
   text-align: center;
   margin-bottom: var(--space-5);
@@ -118,4 +122,23 @@
   border-color: var(--primary);
   background-color: var(--accent-soft);
   color: var(--primary);
+}
+
+.login-student-section {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+}
+
+.login-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 480px) {
+  .login-fields-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

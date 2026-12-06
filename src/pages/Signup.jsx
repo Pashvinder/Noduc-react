@@ -1,6 +1,6 @@
 /*
- * Signup page for Student or User accounts with live password checklist validation.
- * Course concept: Controlled forms, conditional fields, AuthContext signUp.
+ * Signup page for Student, User, or Admin accounts with student profile onboarding.
+ * Course concept: Controlled forms, conditional onboarding fields, AuthContext signUp.
  */
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -10,15 +10,25 @@ import { checkPassword } from '../utils/passwordValidator.js';
 import { getRoleHome } from '../utils/roleHome.js';
 import Input from '../components/Input.jsx';
 import PasswordField from '../components/auth/PasswordField.jsx';
+import StudentSignupFields, {
+  INITIAL_STUDENT_DETAILS,
+  validateStudentDetails,
+} from '../components/auth/StudentSignupFields.jsx';
 import Button from '../components/Button.jsx';
 import Logo from '../components/Logo.jsx';
 import '../styles/Login.css';
+
+const ACCOUNT_TYPES = [
+  { value: 'student', label: 'Student' },
+  { value: 'viewer', label: 'User' },
+  { value: 'admin', label: 'Admin' },
+];
 
 function Signup() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [accountType, setAccountType] = useState('student');
-  const [rollNo, setRollNo] = useState('');
+  const [studentDetails, setStudentDetails] = useState(INITIAL_STUDENT_DETAILS);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -35,10 +45,11 @@ function Signup() {
 
   const pwdCheck = useMemo(() => checkPassword(password, { email, fullName }), [password, email, fullName]);
   const isStudentType = accountType === 'student';
+  const studentValid = !isStudentType || validateStudentDetails(studentDetails);
   const canSubmit =
     Boolean(fullName.trim()) &&
     Boolean(email.trim()) &&
-    (!isStudentType || Boolean(rollNo.trim())) &&
+    studentValid &&
     pwdCheck.allPassed &&
     password === confirmPassword &&
     !isSubmitting;
@@ -50,7 +61,14 @@ function Signup() {
     setInfoMessage('');
     setIsSubmitting(true);
     try {
-      const res = await signUp(email.trim(), password, fullName.trim(), accountType, rollNo.trim());
+      const res = await signUp(
+        email.trim(),
+        password,
+        fullName.trim(),
+        accountType,
+        studentDetails.rollNo.trim(),
+        isStudentType ? studentDetails : null
+      );
       if (res.needsConfirmation) {
         setInfoMessage('Check your email to confirm');
         return;
@@ -67,7 +85,7 @@ function Signup() {
 
   return (
     <main className="login-page">
-      <section className="login-card">
+      <section className={isStudentType ? 'login-card login-card-wide' : 'login-card'}>
         <header className="login-header">
           <Link to="/" className="login-brand-row" aria-label="Nodus home"><Logo size={30} /></Link>
           <h1 className="login-title">Create account</h1>
@@ -85,24 +103,11 @@ function Signup() {
             <fieldset className="login-type-fieldset">
               <legend className="input-label">Account type</legend>
               <div className="login-type-options">
-                {[
-                  { value: 'student', label: 'Student' },
-                  { value: 'viewer', label: 'User' },
-                  { value: 'admin', label: 'Admin' },
-                ].map((opt) => {
+                {ACCOUNT_TYPES.map((opt) => {
                   const selected = accountType === opt.value;
                   return (
-                    <label
-                      key={opt.value}
-                      className={selected ? 'login-type-option login-type-option-active' : 'login-type-option'}
-                    >
-                      <input
-                        type="radio"
-                        name="accountType"
-                        value={opt.value}
-                        checked={selected}
-                        onChange={() => setAccountType(opt.value)}
-                      />
+                    <label key={opt.value} className={selected ? 'login-type-option login-type-option-active' : 'login-type-option'}>
+                      <input type="radio" name="accountType" value={opt.value} checked={selected} onChange={() => setAccountType(opt.value)} />
                       <span>{opt.label}</span>
                     </label>
                   );
@@ -111,7 +116,7 @@ function Signup() {
             </fieldset>
 
             {isStudentType && (
-              <Input id="su-roll" label="Roll no." value={rollNo} onChange={(e) => setRollNo(e.target.value)} placeholder="Roll number" required />
+              <StudentSignupFields details={studentDetails} onChange={setStudentDetails} />
             )}
 
             <PasswordField

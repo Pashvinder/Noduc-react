@@ -53,6 +53,17 @@ export function StudentProvider({ children }) {
     reloadStudents();
   }, [reloadStudents]);
 
+  useEffect(() => {
+    if (isSupabaseConfigured) return undefined;
+    function handleStorage(event) {
+      if (event.key === 'nodus_students' || event.key === null) {
+        reloadStudents();
+      }
+    }
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [reloadStudents]);
+
   async function addStudent(studentData) {
     const created = await createStudent(studentData);
     setStudents((prev) => [created, ...prev]);

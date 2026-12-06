@@ -1,17 +1,19 @@
 /*
- * Unit tests for local fallback auth, admin/student/viewer signup, and admin guards.
- * Course concept: Async unit tests, salted SHA-256 verification, security invariants.
+ * Unit tests for local fallback auth, automatic student onboarding, and admin guards.
+ * Course concept: Async unit tests, salted SHA-256 verification, onboarding invariants.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { localSignIn, localSignUp, localUpdatePassword } from '../services/localAuth.js';
 import { updateUserProfile, clearNodusStorageKeys } from '../services/profileService.js';
+import { getAllStudents } from '../services/studentService.js';
+import { getSemestersForStudent } from '../services/semesterService.js';
 import { ensureDemoUsers, SESSION_KEY } from '../services/localAuthSeed.js';
 
 beforeEach(() => {
   window.localStorage.clear();
 });
 
-describe('localAuth fallback and profile guards', () => {
+describe('localAuth fallback and automatic student creation', () => {
   it('signs in seeded accounts and rejects wrong credentials uniformly', async () => {
     const adminRes = await localSignIn('admin@nodus.local', 'Admin@Nodus2026');
     expect(adminRes.profile.role).toBe('admin');
@@ -24,7 +26,7 @@ describe('localAuth fallback and profile guards', () => {
     await expect(localSignIn('missing@nodus.local', 'Admin@Nodus2026')).rejects.toThrow('Wrong email or password');
   });
 
-  it('supports admin, viewer, and student signup with roll/email claim matching', async () => {
+  it('auto-creates student record and starter semesters on new student signup', async () => {
     const adminSignup = await localSignUp({
       email: 'newadmin@nodus.local',
       password: 'AdminUser#2026',
@@ -34,35 +36,43 @@ describe('localAuth fallback and profile guards', () => {
     });
     expect(adminSignup.profile.role).toBe('admin');
 
-    const fallbackViewer = await localSignUp({
-      email: 'newstaff@nodus.local',
-      password: 'StaffUser#2026',
-      fullName: 'New Staff',
-      accountType: 'unknown-role',
-      rollNo: '',
-    });
-    expect(fallbackViewer.profile.role).toBe('viewer');
+    await expect(
+      localSignUp({
+        email: 'wrongemail@chitkara.edu.in',
+        password: 'StudentTwo#2026',
+        fullName: 'Other Student',
+        accountType: 'student',
+        rollNo: '2510990102',
+      })
+    ).rejects.toThrow('Roll number already registered to another student');
 
-    const mismatch = await localSignUp({
-      email: 'wrongemail@chitkara.edu.in',
-      password: 'StudentTwo#2026',
-      fullName: 'Other Student',
+    const created = await localSignUp({
+      email: 'riya.kapoor@chitkara.edu.in',
+      password: 'RiyaKapoor#2026',
+      fullName: 'Riya Kapoor',
       accountType: 'student',
-      rollNo: '2510990102',
+      rollNo: '2510990999',
+      studentDetails: {
+        rollNo: '2510990999',
+        branch: 'CSE-AIML',
+        semester: 3,
+        cgpa: 8.7,
+        attendance: 88,
+        projects: 4,
+        internships: 1,
+        skillsText: 'Python:90, React:82',
+      },
     });
-    expect(mismatch.profile.role).toBe('student');
-    expect(mismatch.profile.student_id).toBeNull();
-    expect(mismatch.claimFailed).toBe(true);
+    expect(created.profile.student_id).toBeTruthy();
 
-    const matched = await localSignUp({
-      email: 'diya.verma@chitkara.edu.in',
-      password: 'DiyaVerma#2026',
-      fullName: 'Diya Verma',
-      accountType: 'student',
-      rollNo: '2510990102',
-    });
-    expect(matched.profile.student_id).toBe('2');
-    expect(matched.claimFailed).toBe(false);
+    const allStudents = await getAllStudents();
+    const found = allStudents.find((s) => s.rollNo === '2510990999');
+    expect(found).toBeDefined();
+    expect(found.branch).toBe('CSE-AIML');
+    expect(found.skills).toHaveLength(2);
+
+    const sems = await getSemestersForStudent(found.id);
+    expect(sems).toHaveLength(3);
   });
 
   it('prevents demoting the last admin and updates password hash', async () => {

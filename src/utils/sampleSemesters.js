@@ -3,48 +3,10 @@
  * Course concept: Structured dataset builder, academic marks and pending state modeling.
  */
 import { calculateSgpa } from './semesterStats.js';
-
-const SUBJECT_SETS = {
-  1: [
-    ['24CSE0101', 'Problem Solving with C', 5],
-    ['24MAT0101', 'Engineering Mathematics-I', 5],
-    ['24PHY0101', 'Applied Physics', 5],
-    ['24ENG0101', 'Technical Communication', 5],
-  ],
-  2: [
-    ['24CSE0102', 'Data Structures', 5],
-    ['24MAT0102', 'Discrete Mathematics', 5],
-    ['24CSE0103', 'Digital Logic Design', 5],
-    ['24CSE0104', 'Python Programming', 5],
-  ],
-  3: [
-    ['25CSE0202', 'Programming in Java', 5],
-    ['25CSE0203', 'Front End Engineering-II', 5],
-    ['25CSE0204', 'Statistics and Data Engineering', 5],
-    ['25CSE0205', 'Operating Systems', 5],
-  ],
-  4: [
-    ['25CSE0210', 'Database Management Systems', 5],
-    ['25CSE0211', 'Computer Networks', 5],
-    ['25CSE0212', 'Design and Analysis of Algorithms', 5],
-    ['25CSE0213', 'Software Engineering', 5],
-  ],
-  5: [
-    ['25CSE0301', 'Compiler Design', 5],
-    ['25CSE0302', 'Machine Learning', 5],
-    ['25CSE0303', 'Cloud Computing', 5],
-    ['25CSE0304', 'Web Security', 5],
-  ],
-  6: [
-    ['25CSE0310', 'Distributed Systems', 5],
-    ['25CSE0311', 'Deep Learning', 5],
-    ['25CSE0312', 'System Design', 5],
-    ['25CSE0313', 'Capstone Seminar', 5],
-  ],
-};
+import { SEMESTER_SUBJECT_TEMPLATES } from './starterSemesters.js';
 
 function makeSem(studentId, semester, scores) {
-  const templates = SUBJECT_SETS[semester] || SUBJECT_SETS[1];
+  const templates = SEMESTER_SUBJECT_TEMPLATES[semester] || SEMESTER_SUBJECT_TEMPLATES[1];
   const subjects = templates.map((tpl, idx) => {
     const [internal, external, attendance] = scores[idx];
     return {

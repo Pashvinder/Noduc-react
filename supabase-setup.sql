@@ -171,6 +171,107 @@ BEGIN
 END;
 $$;
 
+-- Link to matching student OR create a new student record + starter semesters on signup
+CREATE OR REPLACE FUNCTION claim_or_create_student(
+  roll text,
+  p_name text,
+  p_branch text,
+  p_semester int,
+  p_cgpa numeric,
+  p_projects int DEFAULT 0,
+  p_internships int DEFAULT 0,
+  p_skills jsonb DEFAULT '[]'::jsonb,
+  p_initial_records jsonb DEFAULT '[]'::jsonb
+) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  caller_id uuid := auth.uid();
+  caller_email text;
+  caller_role text;
+  existing_student_id uuid;
+  existing_email text;
+  already_taken boolean;
+  target_id uuid;
+  rec jsonb;
+BEGIN
+  IF caller_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT role, student_id INTO caller_role, target_id FROM profiles WHERE id = caller_id;
+  IF caller_role IS DISTINCT FROM 'student' THEN
+    RETURN NULL;
+  END IF;
+  IF target_id IS NOT NULL THEN
+    RETURN target_id;
+  END IF;
+
+  SELECT email INTO caller_email FROM auth.users WHERE id = caller_id;
+  IF caller_email IS NULL OR trim(coalesce(roll, '')) = '' THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT s.id, s.email INTO existing_student_id, existing_email
+  FROM students s
+  WHERE lower(trim(s."rollNo")) = lower(trim(roll))
+  LIMIT 1;
+
+  IF existing_student_id IS NOT NULL THEN
+    SELECT EXISTS (
+      SELECT 1 FROM profiles p
+      WHERE p.student_id = existing_student_id AND p.id <> caller_id
+    ) INTO already_taken;
+
+    IF lower(trim(existing_email)) <> lower(trim(caller_email)) OR already_taken THEN
+      RAISE EXCEPTION 'Roll number already registered to another student';
+    END IF;
+
+    PERFORM set_config('app.claiming_student', 'true', true);
+    UPDATE profiles SET student_id = existing_student_id WHERE id = caller_id;
+    RETURN existing_student_id;
+  END IF;
+
+  INSERT INTO students (name, "rollNo", email, branch, semester, cgpa, projects, internships, skills, timeline)
+  VALUES (
+    coalesce(nullif(trim(p_name), ''), caller_email),
+    trim(roll),
+    caller_email,
+    coalesce(nullif(trim(p_branch), ''), 'CSE'),
+    greatest(1, least(8, coalesce(p_semester, 1))),
+    greatest(0, least(10, coalesce(p_cgpa, 0))),
+    greatest(0, coalesce(p_projects, 0)),
+    greatest(0, coalesce(p_internships, 0)),
+    coalesce(p_skills, '[]'::jsonb),
+    jsonb_build_array(
+      jsonb_build_object(
+        'date', to_char(now(), 'YYYY-MM-DD'),
+        'title', 'Joined Nodus',
+        'description', coalesce(nullif(trim(p_branch), ''), 'CSE') || ' - Semester ' || greatest(1, least(8, coalesce(p_semester, 1)))
+      )
+    )
+  )
+  RETURNING id INTO target_id;
+
+  IF jsonb_typeof(p_initial_records) = 'array' THEN
+    FOR rec IN SELECT * FROM jsonb_array_elements(p_initial_records) LOOP
+      INSERT INTO semester_records (student_id, semester, sgpa, attendance, subjects)
+      VALUES (
+        target_id,
+        (rec->>'semester')::int,
+        (rec->>'sgpa')::numeric,
+        (rec->>'attendance')::numeric,
+        coalesce(rec->'subjects', '[]'::jsonb)
+      )
+      ON CONFLICT (student_id, semester) DO NOTHING;
+    END LOOP;
+  END IF;
+
+  PERFORM set_config('app.claiming_student', 'true', true);
+  UPDATE profiles SET student_id = target_id WHERE id = caller_id;
+  RETURN target_id;
+END;
+$$;
+
 -- Anonymous class SGPA summary and caller percentile band (hidden when count < 5)
 CREATE OR REPLACE FUNCTION class_stats(sem int)
 RETURNS TABLE (avg_sgpa numeric, student_count int, percentile_band text)
@@ -250,9 +351,11 @@ ALTER TABLE semester_records ENABLE ROW LEVEL SECURITY;
 
 -- Restrict RPC execution to signed-in users
 REVOKE ALL ON FUNCTION claim_student(text) FROM anon;
+REVOKE ALL ON FUNCTION claim_or_create_student(text, text, text, int, numeric, int, int, jsonb, jsonb) FROM anon;
 REVOKE ALL ON FUNCTION class_stats(int) FROM anon;
 REVOKE ALL ON FUNCTION subject_averages(int) FROM anon;
 GRANT EXECUTE ON FUNCTION claim_student(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION claim_or_create_student(text, text, text, int, numeric, int, int, jsonb, jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION class_stats(int) TO authenticated;
 GRANT EXECUTE ON FUNCTION subject_averages(int) TO authenticated;
 
