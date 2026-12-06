@@ -64,6 +64,19 @@
   --print-bg: #ffffff;
   --print-text: #000000;
   --print-border: #cccccc;
+  --wrap-backdrop: color-mix(in srgb, var(--text) 92%, var(--primary));
+  --wrap-1-bg: var(--primary);
+  --wrap-1-fg: var(--text-on-primary);
+  --wrap-2-bg: var(--sticky-bg);
+  --wrap-2-fg: var(--text);
+  --wrap-3-bg: var(--accent);
+  --wrap-3-fg: var(--text-on-primary);
+  --wrap-4-bg: var(--accent-soft);
+  --wrap-4-fg: var(--text);
+  --wrap-5-bg: var(--text);
+  --wrap-5-fg: var(--paper);
+  --wrap-6-bg: color-mix(in srgb, var(--warning) 85%, var(--text));
+  --wrap-6-fg: var(--text-on-primary);
 }
 
 [data-theme='dark'] {
@@ -106,4 +119,17 @@
   --print-bg: #ffffff;
   --print-text: #000000;
   --print-border: #cccccc;
+  --wrap-backdrop: color-mix(in srgb, var(--bg) 90%, var(--text-on-primary));
+  --wrap-1-bg: var(--primary);
+  --wrap-1-fg: var(--text-on-primary);
+  --wrap-2-bg: var(--sticky-bg);
+  --wrap-2-fg: var(--text);
+  --wrap-3-bg: color-mix(in srgb, var(--accent) 65%, var(--bg));
+  --wrap-3-fg: var(--text);
+  --wrap-4-bg: var(--accent-soft);
+  --wrap-4-fg: var(--text);
+  --wrap-5-bg: var(--text);
+  --wrap-5-fg: var(--bg);
+  --wrap-6-bg: var(--warning);
+  --wrap-6-fg: var(--text-on-primary);
 }
