@@ -46,5 +46,9 @@ export function validateStudent(formValues) {
     errors.cgpa = 'CGPA must be a number between 0 and 10.';
   }
 
+  if (formValues.photo && typeof formValues.photo !== 'string') {
+    errors.photo = 'Invalid photo.';
+  }
+
   return errors;
 }

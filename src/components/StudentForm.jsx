@@ -4,6 +4,8 @@
  */
 import { useState } from 'react';
 import { validateStudent } from '../utils/validators.js';
+import { formatSkillsText, parseSkillsText } from '../utils/skillsText.js';
+import PhotoUploadField from './PhotoUploadField.jsx';
 import Input from './Input.jsx';
 import Select from './Select.jsx';
 import Button from './Button.jsx';
@@ -17,29 +19,8 @@ const BRANCH_OPTIONS = [
   { value: 'ME', label: 'ME' },
 ];
 
-function formatSkillsText(skills) {
-  if (!Array.isArray(skills) || skills.length === 0) {
-    return '';
-  }
-  return skills.map((s) => `${s.name}:${s.level}`).join(', ');
-}
-
-function parseSkillsText(text) {
-  if (!text.trim()) {
-    return [];
-  }
-  return text
-    .split(',')
-    .map((part) => {
-      const pieces = part.split(':');
-      const name = (pieces[0] || '').trim();
-      const level = Math.max(0, Math.min(100, Number(pieces[1]) || 75));
-      return { name, level };
-    })
-    .filter((item) => item.name.length > 0);
-}
-
 function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = false }) {
+  const [photo, setPhoto] = useState(initialData ? initialData.photo || '' : '');
   const [name, setName] = useState(initialData ? initialData.name : '');
   const [rollNo, setRollNo] = useState(initialData ? initialData.rollNo : '');
   const [email, setEmail] = useState(initialData ? initialData.email : '');
@@ -53,32 +34,22 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
   const [errors, setErrors] = useState({});
 
   function validateField(field, nextValues = {}) {
-    const formValues = {
-      name,
-      rollNo,
-      email,
-      branch,
-      semester,
-      cgpa,
-      ...nextValues,
-    };
-    const allErrors = validateStudent(formValues);
-    setErrors((prev) => ({
-      ...prev,
-      [field]: allErrors[field] || '',
-    }));
+    const allErrors = validateStudent({
+      name, rollNo, email, branch, semester, cgpa, photo, ...nextValues,
+    });
+    setErrors((prev) => ({ ...prev, [field]: allErrors[field] || '' }));
   }
 
   function handleSubmit(event) {
     event.preventDefault();
-    const formValues = { name, rollNo, email, branch, semester, cgpa };
-    const validationErrors = validateStudent(formValues);
+    const validationErrors = validateStudent({ name, rollNo, email, branch, semester, cgpa, photo });
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
 
     onSubmit({
+      photo,
       name: name.trim(),
       rollNo: rollNo.trim(),
       email: email.trim(),
@@ -92,14 +63,12 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
 
   return (
     <form onSubmit={handleSubmit} className="student-form" noValidate>
+      <PhotoUploadField photo={photo} name={name} onChange={setPhoto} disabled={isSubmitting} />
       <Input
         id="sf-name"
         label="Full Name"
         value={name}
-        onChange={(e) => {
-          setName(e.target.value);
-          if (errors.name) validateField('name', { name: e.target.value });
-        }}
+        onChange={(e) => { setName(e.target.value); if (errors.name) validateField('name', { name: e.target.value }); }}
         onBlur={() => validateField('name')}
         error={errors.name}
         required
@@ -109,10 +78,7 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
           id="sf-roll"
           label="Roll Number"
           value={rollNo}
-          onChange={(e) => {
-            setRollNo(e.target.value);
-            if (errors.rollNo) validateField('rollNo', { rollNo: e.target.value });
-          }}
+          onChange={(e) => { setRollNo(e.target.value); if (errors.rollNo) validateField('rollNo', { rollNo: e.target.value }); }}
           onBlur={() => validateField('rollNo')}
           error={errors.rollNo}
           required
@@ -122,10 +88,7 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
           label="Email"
           type="email"
           value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (errors.email) validateField('email', { email: e.target.value });
-          }}
+          onChange={(e) => { setEmail(e.target.value); if (errors.email) validateField('email', { email: e.target.value }); }}
           onBlur={() => validateField('email')}
           error={errors.email}
           required
@@ -136,10 +99,7 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
           id="sf-branch"
           label="Branch"
           value={branch}
-          onChange={(e) => {
-            setBranch(e.target.value);
-            validateField('branch', { branch: e.target.value });
-          }}
+          onChange={(e) => { setBranch(e.target.value); validateField('branch', { branch: e.target.value }); }}
           options={BRANCH_OPTIONS}
           error={errors.branch}
           required
@@ -151,10 +111,7 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
           min="1"
           max="8"
           value={semester}
-          onChange={(e) => {
-            setSemester(e.target.value);
-            if (errors.semester) validateField('semester', { semester: e.target.value });
-          }}
+          onChange={(e) => { setSemester(e.target.value); if (errors.semester) validateField('semester', { semester: e.target.value }); }}
           onBlur={() => validateField('semester')}
           error={errors.semester}
           required
@@ -169,10 +126,7 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
           max="10"
           step="0.1"
           value={cgpa}
-          onChange={(e) => {
-            setCgpa(e.target.value);
-            if (errors.cgpa) validateField('cgpa', { cgpa: e.target.value });
-          }}
+          onChange={(e) => { setCgpa(e.target.value); if (errors.cgpa) validateField('cgpa', { cgpa: e.target.value }); }}
           onBlur={() => validateField('cgpa')}
           error={errors.cgpa}
           required
@@ -190,7 +144,7 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
       <div className="student-form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={isSubmitting}>
-          {isSubmitting ? 'Saving...' : initialData ? 'Save Changes' : 'Add Student'}
+          {isSubmitting ? 'Saving...' : initialData ? 'Save' : 'Add student'}
         </Button>
       </div>
     </form>

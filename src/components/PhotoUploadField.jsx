@@ -1,0 +1,84 @@
+/*
+ * Photo upload field with circular Avatar preview, file validation, and remove option.
+ * Course concept: File inputs, async upload handling, controlled state callback.
+ */
+import { useState, useRef } from 'react';
+import { uploadPhoto, validatePhotoFile } from '../services/photoService.js';
+import Avatar from './Avatar.jsx';
+
+function PhotoUploadField({ photo, name, onChange, disabled = false }) {
+  const [errorText, setErrorText] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+  const fileRef = useRef(null);
+
+  async function handleFileChange(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) {
+      return;
+    }
+
+    const validationError = validatePhotoFile(file);
+    if (validationError) {
+      setErrorText(validationError);
+      event.target.value = '';
+      return;
+    }
+
+    setErrorText('');
+    setIsUploading(true);
+    try {
+      const url = await uploadPhoto(file);
+      onChange(url);
+    } catch (error) {
+      setErrorText(error.message || 'Upload failed.');
+    } finally {
+      setIsUploading(false);
+      event.target.value = '';
+    }
+  }
+
+  function handleRemove() {
+    setErrorText('');
+    onChange('');
+    if (fileRef.current) {
+      fileRef.current.value = '';
+    }
+  }
+
+  return (
+    <div className="photo-field">
+      <span className="input-label">Photo</span>
+      <div className="photo-field-row">
+        <Avatar src={photo} name={name} size={56} />
+        <div className="photo-field-controls">
+          <input
+            ref={fileRef}
+            id="sf-photo"
+            type="file"
+            accept="image/png, image/jpeg, image/webp"
+            onChange={handleFileChange}
+            disabled={disabled || isUploading}
+            aria-label="Photo"
+            className="photo-file-input"
+          />
+          {photo && (
+            <button
+              type="button"
+              className="photo-remove-btn"
+              onClick={handleRemove}
+              disabled={disabled || isUploading}
+            >
+              Remove photo
+            </button>
+          )}
+          {isUploading && <span className="input-helper-text">Uploading...</span>}
+        </div>
+      </div>
+      {errorText && (
+        <span className="input-error-text" role="alert">{errorText}</span>
+      )}
+    </div>
+  );
+}
+
+export default PhotoUploadField;

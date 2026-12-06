@@ -1,11 +1,50 @@
 /*
- * Styles for StudentForm two-column grid and action buttons.
+ * Styles for StudentForm two-column grid, photo uploader, and action buttons.
  * Course concept: CSS Grid, Flexbox, responsive form layout.
  */
 .student-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.photo-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.photo-field-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.photo-field-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.photo-file-input {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  max-width: 100%;
+}
+
+.photo-remove-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--danger);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photo-remove-btn:hover {
+  text-decoration: underline;
 }
 
 .student-form-row {
