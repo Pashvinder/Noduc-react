@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { ArrowLeftRight } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
-import { calculateScore } from '../utils/score.js';
+import { calculateScore, pickBattleWinner } from '../utils/score.js';
 import BattleSelector from '../components/BattleSelector.jsx';
 import BattleBoard from '../components/BattleBoard.jsx';
 import Button from '../components/Button.jsx';
@@ -35,6 +35,7 @@ function Battle() {
   const rightStudent = students.find((s) => String(s.id) === rightId) || students[1];
   const leftScore = calculateScore(leftStudent);
   const rightScore = calculateScore(rightStudent);
+  const outcome = leftStudent && rightStudent ? pickBattleWinner(leftStudent, rightStudent) : null;
 
   function selectSide(side, nextId) {
     const found = students.find((s) => String(s.id) === String(nextId));
@@ -110,6 +111,23 @@ function Battle() {
         leftScore={leftScore}
         rightScore={rightScore}
       />
+
+      {outcome && (
+        <>
+          <div className="card battle-winner-box">
+            <span className="battle-winner-label">Winner</span>
+            <div className="battle-winner-name">
+              {outcome.isTie ? 'Tie' : outcome.winner.name}
+            </div>
+            <p className="battle-winner-score tabular-nums">
+              {outcome.score} / 10
+            </p>
+          </div>
+          <p className="battle-score-explain">
+            CGPA 4, Skills 2, Projects 2, Internships 1.5, Semesters 0.5
+          </p>
+        </>
+      )}
     </section>
   );
 }

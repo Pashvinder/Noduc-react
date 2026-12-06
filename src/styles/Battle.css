@@ -90,3 +90,43 @@
 .battle-score-row .battle-cell {
   font-size: var(--text-base);
 }
+
+.battle-winner-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-4);
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.battle-winner-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.battle-winner-name {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--primary);
+}
+
+.battle-winner-score {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.battle-score-explain {
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
