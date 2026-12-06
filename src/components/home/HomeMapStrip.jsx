@@ -1,11 +1,12 @@
 /*
- * Wide map strip showing live student and department counts plus clickable star doodle.
+ * Wide map strip showing live student and department counts, star burst, and sticky note.
  * Course concept: Context API consumption, conditional rendering, IntersectionObserver.
  */
 import { useMemo } from 'react';
 import { useStudents } from '../../context/StudentContext.jsx';
 import useReveal from '../../hooks/useReveal.js';
 import { StarBurst } from './Doodles.jsx';
+import StickyNote from './StickyNote.jsx';
 
 function HomeMapStrip() {
   const { students, isLoading } = useStudents();
@@ -35,7 +36,10 @@ function HomeMapStrip() {
             )}
             <p className="home-map-sub">Built for student profiles, skills, and project teams.</p>
           </div>
-          <StarBurst />
+          <div className="home-map-extras">
+            <StickyNote text="roll no. is the key" />
+            <StarBurst />
+          </div>
         </div>
       </div>
     </section>

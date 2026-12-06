@@ -106,7 +106,8 @@
   background-color: var(--surface);
 }
 
-.home-map-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.home-map-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.home-map-extras { display: flex; align-items: center; gap: var(--space-4); }
 .home-map-count { font-family: var(--font-hand); font-size: clamp(1.9rem, 4vw, 2.7rem); color: var(--primary); }
 .home-map-sub { margin-top: var(--space-1); color: var(--text-muted); font-size: var(--text-sm); }
 
