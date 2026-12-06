@@ -1,7 +1,9 @@
 /*
- * Dispatcher component mapping Wrapped slide type identifiers to slide components.
- * Course concept: Lookup table pattern, uniform prop passing without switch boilerplate.
+ * Dispatcher component mapping Wrapped slide type identifiers to slide components and outro share actions.
+ * Course concept: Lookup table pattern, async share card export state, uniform prop passing.
  */
+import { useState, useCallback } from 'react';
+import { canShareFiles, downloadShareCard, shareWrappedCard } from '../../utils/shareCard.js';
 import IntroSlide from './slides/IntroSlide.jsx';
 import NumbersSlide from './slides/NumbersSlide.jsx';
 import SgpaSlide from './slides/SgpaSlide.jsx';
@@ -36,7 +38,28 @@ const SLIDE_MAP = {
   'journey-subjects': JourneySubjectsSlide,
 };
 
-function WrapSlideView({ slide, stageProps, outroActions = {} }) {
+function WrapSlideView({ slide, stageProps }) {
+  const [isSaving, setIsSaving] = useState(false);
+  const canShare = canShareFiles();
+
+  const handleSaveCard = useCallback(async () => {
+    setIsSaving(true);
+    try {
+      await downloadShareCard(slide.data);
+    } finally {
+      setIsSaving(false);
+    }
+  }, [slide.data]);
+
+  const handleShareCard = useCallback(async () => {
+    setIsSaving(true);
+    try {
+      await shareWrappedCard(slide.data);
+    } finally {
+      setIsSaving(false);
+    }
+  }, [slide.data]);
+
   const Component = SLIDE_MAP[slide.type];
   if (!Component) return null;
 
@@ -58,10 +81,10 @@ function WrapSlideView({ slide, stageProps, outroActions = {} }) {
         isActive={stageProps.isActive}
         onReplay={stageProps.onReplay}
         onExit={stageProps.onExit}
-        canShare={outroActions.canShare}
-        isSaving={outroActions.isSaving}
-        onSaveCard={outroActions.onSaveCard}
-        onShareCard={outroActions.onShareCard}
+        canShare={canShare}
+        isSaving={isSaving}
+        onSaveCard={handleSaveCard}
+        onShareCard={handleShareCard}
       />
     );
   }
