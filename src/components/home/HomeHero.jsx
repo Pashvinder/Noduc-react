@@ -4,6 +4,7 @@
  */
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext.jsx';
 import planeBw from '../../assets/doodle/flying_plane_bw.png';
 import bookBw from '../../assets/doodle/book_bw.png';
 import bulbBw from '../../assets/doodle/light_bulb_bw.png';
@@ -24,6 +25,7 @@ const PHRASES = [
 ];
 
 function HomeHero() {
+  const { role } = useAuth();
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [isFading, setIsFading] = useState(false);
   const stageRef = useRef(null);
@@ -76,6 +78,15 @@ function HomeHero() {
 
   const [topText, bottomText] = PHRASES[phraseIndex];
   const lineStateClass = isFading ? 'text-line-hidden' : 'text-line-visible';
+  let ctaPath = '/students';
+  let ctaLabel = 'ADD STUDENT';
+  if (role === 'student') {
+    ctaPath = '/me';
+    ctaLabel = 'MY PORTAL';
+  } else if (role === 'viewer') {
+    ctaPath = '/students';
+    ctaLabel = 'VIEW STUDENTS';
+  }
 
   return (
     <div className="home-hero-grid">
@@ -86,7 +97,7 @@ function HomeHero() {
             <span className={`hero-text-line hero-line-bottom ${lineStateClass}`}>{bottomText}</span>
           </h1>
           <p className="hero-label">Student Profile Management</p>
-          <Link to="/students" className="hero-button">ADD STUDENT</Link>
+          <Link to={ctaPath} className="hero-button">{ctaLabel}</Link>
         </div>
         <div className="hero-doodles" aria-hidden="true">
           <img src={planeBw} className="hero-doodle hero-doodle-plane" alt="" />

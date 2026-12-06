@@ -1,28 +1,24 @@
 /*
- * Centered floating navbar on Home with all app links, drawer trigger, and theme toggle.
+ * Centered floating navbar on Home with role-scoped links, theme toggle, and home avatar.
  * Course concept: Fixed pill nav, React Router NavLink, responsive Drawer, AuthContext.
  */
 import { useState, useRef, useCallback } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useStudents } from '../../context/StudentContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
+import { getRoleHome } from '../../utils/roleHome.js';
+import { getHomeNavLinks, getUserAvatarSrc } from '../../utils/navConfig.js';
 import Logo from '../Logo.jsx';
+import Avatar from '../Avatar.jsx';
 import Drawer from '../layout/Drawer.jsx';
-import ProfileMenu from '../layout/ProfileMenu.jsx';
 import '../../styles/HomeNavbar.css';
-
-const HOME_NAV_LINKS = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/students', label: 'Students' },
-  { to: '/battle', label: 'Battle' },
-  { to: '/career', label: 'Career' },
-  { to: '/teammates', label: 'Teammates' },
-];
 
 function HomeNavbar() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const { role } = useAuth();
+  const { role, profile, userName } = useAuth();
+  const { students } = useStudents();
   const { theme, toggleTheme } = useTheme();
   const hamburgerRef = useRef(null);
 
@@ -33,6 +29,10 @@ function HomeNavbar() {
   function getLinkClass({ isActive }) {
     return isActive ? 'home-nav-link home-nav-link-active' : 'home-nav-link';
   }
+
+  const navLinks = getHomeNavLinks(role);
+  const avatarSrc = getUserAvatarSrc(role, profile, students);
+  const roleHome = getRoleHome(role);
 
   return (
     <>
@@ -56,7 +56,7 @@ function HomeNavbar() {
           </div>
 
           <div className="home-nav-links">
-            {HOME_NAV_LINKS.map((item) => (
+            {navLinks.map((item) => (
               <NavLink key={item.to} to={item.to} className={getLinkClass}>
                 {item.label}
               </NavLink>
@@ -73,7 +73,9 @@ function HomeNavbar() {
               {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
             </button>
             {role ? (
-              <ProfileMenu />
+              <Link to={roleHome} className="home-nav-avatar-link" aria-label="Go to dashboard">
+                <Avatar src={avatarSrc} name={userName || 'User'} size={32} />
+              </Link>
             ) : (
               <Link to="/login" className="home-nav-signin">
                 Sign in

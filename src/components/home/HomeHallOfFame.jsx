@@ -1,15 +1,17 @@
 /*
- * Hall of Fame podium displaying the top 3 students sorted by CGPA.
- * Course concept: Context API consumption, useMemo sorting, Avatar reuse.
+ * Hall of Fame podium displaying top 3 students by CGPA (hidden for student accounts).
+ * Course concept: Context API consumption, privacy guard, useMemo sorting.
  */
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Trophy, Medal } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useStudents } from '../../context/StudentContext.jsx';
 import Avatar from '../Avatar.jsx';
 import '../../styles/HomeSections.css';
 
 function HomeHallOfFame() {
+  const { role } = useAuth();
   const { students } = useStudents();
 
   const topThree = useMemo(() => {
@@ -19,13 +21,17 @@ function HomeHallOfFame() {
       .slice(0, 3);
   }, [students]);
 
+  if (role === 'student') {
+    return null;
+  }
+
   return (
     <section className="hof-section" aria-labelledby="hof-heading">
       <p id="hof-heading" className="section-eyebrow">
         Current Toppers
       </p>
       {topThree.length === 0 ? (
-        <p className="hof-empty">No CGPA data found.</p>
+        <p className="hof-empty">Sign in to view cohort toppers.</p>
       ) : (
         <div className="hof-podium">
           {topThree.map((student, idx) => (

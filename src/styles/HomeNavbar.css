@@ -136,16 +136,14 @@
   color: var(--primary);
 }
 
+.home-nav-avatar-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+}
+
 @media (min-width: 960px) {
-  .home-nav-pill {
-    padding: var(--space-2) var(--space-4);
-  }
-
-  .home-nav-hamburger {
-    display: none;
-  }
-
-  .home-nav-links {
-    display: flex;
-  }
+  .home-nav-pill { padding: var(--space-2) var(--space-4); }
+  .home-nav-hamburger { display: none; }
+  .home-nav-links { display: flex; }
 }

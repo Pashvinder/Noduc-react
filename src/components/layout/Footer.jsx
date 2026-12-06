@@ -1,21 +1,18 @@
 /*
- * Compact application footer with brand, route links, course info, and repo link.
- * Course concept: Semantic HTML footer, CSS Grid responsive layout, React Router Link.
+ * Compact application footer hiding links the active role cannot access.
+ * Course concept: Semantic HTML footer, CSS Grid responsive layout, role-scoped links.
  */
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { getFooterLinks } from '../../utils/navConfig.js';
 import Logo from '../Logo.jsx';
 import '../../styles/Footer.css';
 
-const FOOTER_LINKS = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/students', label: 'Students' },
-  { to: '/battle', label: 'Battle' },
-  { to: '/career', label: 'Career' },
-  { to: '/teammates', label: 'Teammates' },
-];
+const BUILD_YEAR = 2026;
 
 function Footer() {
-  const year = new Date().getFullYear();
+  const { role } = useAuth();
+  const links = getFooterLinks(role);
 
   return (
     <footer className="site-footer">
@@ -29,7 +26,7 @@ function Footer() {
           </div>
 
           <nav className="site-footer-links" aria-label="Footer navigation">
-            {FOOTER_LINKS.map((item) => (
+            {links.map((item) => (
               <Link key={item.to} to={item.to} className="site-footer-link">
                 {item.label}
               </Link>
@@ -54,7 +51,7 @@ function Footer() {
             GitHub
           </a>
           <span className="site-footer-dot" aria-hidden="true">·</span>
-          <span className="tabular-nums">{year}</span>
+          <span className="tabular-nums">{BUILD_YEAR}</span>
         </div>
       </div>
     </footer>

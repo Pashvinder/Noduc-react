@@ -7,7 +7,9 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom/vitest';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
+import { ToastProvider } from '../context/ToastContext.jsx';
 import { AuthProvider } from '../context/AuthContext.jsx';
+import { StudentProvider } from '../context/StudentContext.jsx';
 import HomeNavbar from '../components/home/HomeNavbar.jsx';
 
 beforeEach(() => {
@@ -22,11 +24,15 @@ afterEach(() => {
 function renderHomeNavbar() {
   return render(
     <ThemeProvider>
-      <AuthProvider>
-        <MemoryRouter>
-          <HomeNavbar />
-        </MemoryRouter>
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <StudentProvider>
+            <MemoryRouter>
+              <HomeNavbar />
+            </MemoryRouter>
+          </StudentProvider>
+        </AuthProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }
