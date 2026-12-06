@@ -237,3 +237,141 @@ LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
   GROUP BY subj->>'code'
   HAVING count(DISTINCT sr.student_id) >= 5;
 $$;
+
+-- ============================================================================
+-- ROW LEVEL SECURITY AND FIELD-PROTECTION TRIGGERS
+-- ============================================================================
+-- UI checks are for usability. RLS is the real security.
+
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE students ENABLE ROW LEVEL SECURITY;
+ALTER TABLE semester_records ENABLE ROW LEVEL SECURITY;
+
+-- Restrict RPC execution to signed-in users
+REVOKE ALL ON FUNCTION claim_student(text) FROM anon;
+REVOKE ALL ON FUNCTION class_stats(int) FROM anon;
+REVOKE ALL ON FUNCTION subject_averages(int) FROM anon;
+GRANT EXECUTE ON FUNCTION claim_student(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION class_stats(int) TO authenticated;
+GRANT EXECUTE ON FUNCTION subject_averages(int) TO authenticated;
+
+-- profiles policies: user reads own row; admin reads and updates all
+DROP POLICY IF EXISTS profiles_select_policy ON profiles;
+CREATE POLICY profiles_select_policy ON profiles
+  FOR SELECT USING (auth.uid() = id OR is_admin());
+
+DROP POLICY IF EXISTS profiles_update_policy ON profiles;
+CREATE POLICY profiles_update_policy ON profiles
+  FOR UPDATE
+  USING (auth.uid() = id OR is_admin())
+  WITH CHECK (auth.uid() = id OR is_admin());
+
+-- Prevent non-admin role/student_id tampering and block demoting the last admin
+CREATE OR REPLACE FUNCTION guard_profile_update() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  admin_count int;
+BEGIN
+  IF NOT is_admin() THEN
+    NEW.role := OLD.role;
+    IF current_setting('app.claiming_student', true) IS DISTINCT FROM 'true' THEN
+      NEW.student_id := OLD.student_id;
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF OLD.role = 'admin' AND NEW.role <> 'admin' AND NEW.id = auth.uid() THEN
+    SELECT count(*)::int INTO admin_count FROM profiles WHERE role = 'admin';
+    IF admin_count <= 1 THEN
+      RAISE EXCEPTION 'Cannot demote the last admin';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_profile_fields ON profiles;
+CREATE TRIGGER protect_profile_fields
+  BEFORE UPDATE ON profiles
+  FOR EACH ROW EXECUTE FUNCTION guard_profile_update();
+
+-- students policies: admin all; viewer select all; student select/update own row only
+DROP POLICY IF EXISTS students_select_policy ON students;
+CREATE POLICY students_select_policy ON students
+  FOR SELECT USING (
+    is_admin()
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'viewer')
+    OR id = my_student_id()
+  );
+
+DROP POLICY IF EXISTS students_insert_policy ON students;
+CREATE POLICY students_insert_policy ON students
+  FOR INSERT WITH CHECK (is_admin());
+
+DROP POLICY IF EXISTS students_update_policy ON students;
+CREATE POLICY students_update_policy ON students
+  FOR UPDATE
+  USING (is_admin() OR id = my_student_id())
+  WITH CHECK (is_admin() OR id = my_student_id());
+
+DROP POLICY IF EXISTS students_delete_policy ON students;
+CREATE POLICY students_delete_policy ON students
+  FOR DELETE USING (is_admin());
+
+-- Trigger: non-admin updates on students may change only photo, skills, timeline
+CREATE OR REPLACE FUNCTION guard_student_update() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NOT is_admin() THEN
+    NEW.name := OLD.name;
+    NEW."rollNo" := OLD."rollNo";
+    NEW.email := OLD.email;
+    NEW.branch := OLD.branch;
+    NEW.semester := OLD.semester;
+    NEW.cgpa := OLD.cgpa;
+    NEW.projects := OLD.projects;
+    NEW.internships := OLD.internships;
+    NEW."createdAt" := OLD."createdAt";
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_student_fields ON students;
+CREATE TRIGGER protect_student_fields
+  BEFORE UPDATE ON students
+  FOR EACH ROW EXECUTE FUNCTION guard_student_update();
+
+-- semester_records policies: admin all; viewer select all; student select own only; no student writes
+DROP POLICY IF EXISTS semester_records_select_policy ON semester_records;
+CREATE POLICY semester_records_select_policy ON semester_records
+  FOR SELECT USING (
+    is_admin()
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'viewer')
+    OR student_id = my_student_id()
+  );
+
+DROP POLICY IF EXISTS semester_records_insert_policy ON semester_records;
+CREATE POLICY semester_records_insert_policy ON semester_records
+  FOR INSERT WITH CHECK (is_admin());
+
+DROP POLICY IF EXISTS semester_records_update_policy ON semester_records;
+CREATE POLICY semester_records_update_policy ON semester_records
+  FOR UPDATE
+  USING (is_admin())
+  WITH CHECK (is_admin());
+
+DROP POLICY IF EXISTS semester_records_delete_policy ON semester_records;
+CREATE POLICY semester_records_delete_policy ON semester_records
+  FOR DELETE USING (is_admin());
+
+-- Storage policies for student-photos bucket
+DROP POLICY IF EXISTS student_photos_public_read ON storage.objects;
+CREATE POLICY student_photos_public_read ON storage.objects
+  FOR SELECT USING (bucket_id = 'student-photos');
+
+DROP POLICY IF EXISTS student_photos_auth_upload ON storage.objects;
+CREATE POLICY student_photos_auth_upload ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'student-photos');
