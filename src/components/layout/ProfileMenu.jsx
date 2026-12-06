@@ -1,31 +1,29 @@
 /*
- * Profile avatar menu with hover, focus, and click dropdown for switch profile and sign out.
+ * Profile avatar menu showing logged-in user, role label, and sign-out actions.
  * Course concept: useRef outside-click detection, keyboard Escape, Context auth actions.
  */
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserCog, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useStudents } from '../../context/StudentContext.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
+import { getRoleLabel } from '../../utils/roleHome.js';
+import { getUserAvatarSrc } from '../../utils/navConfig.js';
 import Avatar from '../Avatar.jsx';
 import '../../styles/ProfileMenu.css';
 
-const photoModules = import.meta.glob('../../assets/pashvinder.{jpg,jpeg,png,webp}', {
-  eager: true,
-  import: 'default',
-});
-const pashvinderPhoto = Object.values(photoModules)[0] || '';
-
 function ProfileMenu() {
   const [isOpen, setIsOpen] = useState(false);
-  const { role, logout } = useAuth();
+  const { role, profile, userName, signOut } = useAuth();
+  const { students } = useStudents();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
 
   useEffect(() => {
-    if (!isOpen) {
-      return undefined;
-    }
+    if (!isOpen) return undefined;
 
     function handleOutsideClick(event) {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -54,19 +52,23 @@ function ProfileMenu() {
     }
   }
 
-  function handleSwitchProfile() {
-    logout();
+  async function handleSwitchAccount() {
+    await signOut();
     setIsOpen(false);
+    showToast('Signed out');
     navigate('/login', { replace: true });
   }
 
-  function handleSignOut() {
-    logout();
+  async function handleSignOut() {
+    await signOut();
     setIsOpen(false);
+    showToast('Signed out');
     navigate('/', { replace: true });
   }
 
-  const roleText = role === 'admin' ? 'Admin' : 'Viewer';
+  const displayName = userName || 'User';
+  const roleText = getRoleLabel(role);
+  const avatarSrc = getUserAvatarSrc(role, profile, students);
 
   return (
     <div
@@ -86,23 +88,23 @@ function ProfileMenu() {
         aria-haspopup="menu"
         aria-expanded={isOpen}
       >
-        <Avatar src={pashvinderPhoto} name="Pashvinder Dhiman" size={34} />
+        <Avatar src={avatarSrc} name={displayName} size={34} />
       </button>
 
       {isOpen && (
         <div className="profile-menu-dropdown" role="menu">
           <div className="profile-menu-header">
-            <span className="profile-menu-name">Pashvinder Dhiman</span>
+            <span className="profile-menu-name">{displayName}</span>
             <span className="profile-menu-role">{roleText}</span>
           </div>
           <button
             type="button"
             role="menuitem"
             className="profile-menu-item"
-            onClick={handleSwitchProfile}
+            onClick={handleSwitchAccount}
           >
             <UserCog size={15} aria-hidden="true" />
-            <span>Switch profile</span>
+            <span>Switch account</span>
           </button>
           <button
             type="button"
