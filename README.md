@@ -1,5 +1,5 @@
 <p align="left">
-  <img src="public/favicon.svg" alt="Nodus logo" width="36" height="36" />
+  <img src="src/assets/logo_main.png" alt="Nodus logo" width="44" height="44" />
 </p>
 
 # Nodus — Student Profile Management System

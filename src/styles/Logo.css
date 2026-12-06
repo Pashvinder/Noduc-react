@@ -13,6 +13,11 @@
 .nodus-logo-mark {
   flex-shrink: 0;
   display: block;
+  object-fit: contain;
+}
+
+[data-theme='dark'] .nodus-logo-mark {
+  filter: brightness(1.65) saturate(1.1);
 }
 
 .nodus-logo-wordmark {
