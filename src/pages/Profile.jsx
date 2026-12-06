@@ -75,6 +75,10 @@ function Profile() {
             <span className="profile-stat-label">Projects</span>
             <strong className="profile-stat-value tabular-nums">{student.projects || 0}</strong>
           </div>
+          <div className="profile-stat-box">
+            <span className="profile-stat-label">Internships</span>
+            <strong className="profile-stat-value tabular-nums">{student.internships || 0}</strong>
+          </div>
         </div>
       </header>
 

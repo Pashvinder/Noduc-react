@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { validateStudent } from '../utils/validators.js';
 import { formatSkillsText, parseSkillsText } from '../utils/skillsText.js';
 import PhotoUploadField from './PhotoUploadField.jsx';
+import StudentMetricsFields from './StudentMetricsFields.jsx';
 import Input from './Input.jsx';
 import Select from './Select.jsx';
 import Button from './Button.jsx';
@@ -20,55 +21,68 @@ const BRANCH_OPTIONS = [
 ];
 
 function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = false }) {
-  const [photo, setPhoto] = useState(initialData ? initialData.photo || '' : '');
-  const [name, setName] = useState(initialData ? initialData.name : '');
-  const [rollNo, setRollNo] = useState(initialData ? initialData.rollNo : '');
-  const [email, setEmail] = useState(initialData ? initialData.email : '');
-  const [branch, setBranch] = useState(initialData ? initialData.branch : 'CSE');
-  const [semester, setSemester] = useState(initialData ? String(initialData.semester) : '3');
-  const [cgpa, setCgpa] = useState(initialData ? String(initialData.cgpa) : '8.0');
-  const [projects, setProjects] = useState(initialData ? String(initialData.projects || 0) : '0');
-  const [skillsText, setSkillsText] = useState(
-    initialData ? formatSkillsText(initialData.skills) : 'React:80, JavaScript:85'
-  );
+  const [form, setForm] = useState({
+    photo: initialData ? initialData.photo || '' : '',
+    name: initialData ? initialData.name : '',
+    rollNo: initialData ? initialData.rollNo : '',
+    email: initialData ? initialData.email : '',
+    branch: initialData ? initialData.branch : 'CSE',
+    semester: initialData ? String(initialData.semester) : '3',
+    cgpa: initialData ? String(initialData.cgpa) : '8.0',
+    projects: initialData ? String(initialData.projects || 0) : '0',
+    internships: initialData ? String(initialData.internships || 0) : '0',
+    skillsText: initialData ? formatSkillsText(initialData.skills) : 'React:80, JavaScript:85',
+  });
   const [errors, setErrors] = useState({});
 
-  function validateField(field, nextValues = {}) {
-    const allErrors = validateStudent({
-      name, rollNo, email, branch, semester, cgpa, photo, ...nextValues,
-    });
+  function validateField(field, nextForm = form) {
+    const allErrors = validateStudent(nextForm);
     setErrors((prev) => ({ ...prev, [field]: allErrors[field] || '' }));
+  }
+
+  function handleFieldChange(field, value) {
+    const nextForm = { ...form, [field]: value };
+    setForm(nextForm);
+    if (errors[field]) {
+      validateField(field, nextForm);
+    }
   }
 
   function handleSubmit(event) {
     event.preventDefault();
-    const validationErrors = validateStudent({ name, rollNo, email, branch, semester, cgpa, photo });
+    const validationErrors = validateStudent(form);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
-
     onSubmit({
-      photo,
-      name: name.trim(),
-      rollNo: rollNo.trim(),
-      email: email.trim(),
-      branch,
-      semester: Number(semester),
-      cgpa: Number(cgpa),
-      projects: Math.max(0, Number(projects) || 0),
-      skills: parseSkillsText(skillsText),
+      photo: form.photo,
+      name: form.name.trim(),
+      rollNo: form.rollNo.trim(),
+      email: form.email.trim(),
+      branch: form.branch,
+      semester: Number(form.semester),
+      cgpa: Number(form.cgpa),
+      projects: Math.max(0, Number(form.projects) || 0),
+      internships: Math.max(0, parseInt(form.internships, 10) || 0),
+      skills: parseSkillsText(form.skillsText),
     });
   }
 
   return (
     <form onSubmit={handleSubmit} className="student-form" noValidate>
-      <PhotoUploadField photo={photo} name={name} onChange={setPhoto} disabled={isSubmitting} />
+      <PhotoUploadField
+        photo={form.photo}
+        name={form.name}
+        onChange={(url) => handleFieldChange('photo', url)}
+        disabled={isSubmitting}
+      />
       <Input
         id="sf-name"
         label="Full Name"
-        value={name}
-        onChange={(e) => { setName(e.target.value); if (errors.name) validateField('name', { name: e.target.value }); }}
+        value={form.name}
+        placeholder="Full name"
+        onChange={(e) => handleFieldChange('name', e.target.value)}
         onBlur={() => validateField('name')}
         error={errors.name}
         required
@@ -76,9 +90,10 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
       <div className="student-form-row">
         <Input
           id="sf-roll"
-          label="Roll Number"
-          value={rollNo}
-          onChange={(e) => { setRollNo(e.target.value); if (errors.rollNo) validateField('rollNo', { rollNo: e.target.value }); }}
+          label="Roll No."
+          value={form.rollNo}
+          placeholder="Roll no."
+          onChange={(e) => handleFieldChange('rollNo', e.target.value)}
           onBlur={() => validateField('rollNo')}
           error={errors.rollNo}
           required
@@ -87,59 +102,28 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
           id="sf-email"
           label="Email"
           type="email"
-          value={email}
-          onChange={(e) => { setEmail(e.target.value); if (errors.email) validateField('email', { email: e.target.value }); }}
+          value={form.email}
+          placeholder="Email"
+          onChange={(e) => handleFieldChange('email', e.target.value)}
           onBlur={() => validateField('email')}
           error={errors.email}
           required
         />
       </div>
-      <div className="student-form-row">
-        <Select
-          id="sf-branch"
-          label="Branch"
-          value={branch}
-          onChange={(e) => { setBranch(e.target.value); validateField('branch', { branch: e.target.value }); }}
-          options={BRANCH_OPTIONS}
-          error={errors.branch}
-          required
-        />
-        <Input
-          id="sf-sem"
-          label="Semester (1-8)"
-          type="number"
-          min="1"
-          max="8"
-          value={semester}
-          onChange={(e) => { setSemester(e.target.value); if (errors.semester) validateField('semester', { semester: e.target.value }); }}
-          onBlur={() => validateField('semester')}
-          error={errors.semester}
-          required
-        />
-      </div>
-      <div className="student-form-row">
-        <Input
-          id="sf-cgpa"
-          label="CGPA (0-10)"
-          type="number"
-          min="0"
-          max="10"
-          step="0.1"
-          value={cgpa}
-          onChange={(e) => { setCgpa(e.target.value); if (errors.cgpa) validateField('cgpa', { cgpa: e.target.value }); }}
-          onBlur={() => validateField('cgpa')}
-          error={errors.cgpa}
-          required
-        />
-        <Input id="sf-projects" label="Projects" type="number" min="0" value={projects} onChange={(e) => setProjects(e.target.value)} />
-      </div>
-      <Input
-        id="sf-skills"
-        label="Skills (Name:Level)"
-        value={skillsText}
-        onChange={(e) => setSkillsText(e.target.value)}
-        placeholder="React:85, Python:90"
-        helperText="Comma-separated pairs, e.g. React:85, Python:90"
+      <Select
+        id="sf-branch"
+        label="Branch"
+        value={form.branch}
+        onChange={(e) => handleFieldChange('branch', e.target.value)}
+        options={BRANCH_OPTIONS}
+        error={errors.branch}
+        required
+      />
+      <StudentMetricsFields
+        values={form}
+        errors={errors}
+        onChange={handleFieldChange}
+        onBlur={(field) => validateField(field)}
       />
       <div className="student-form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>

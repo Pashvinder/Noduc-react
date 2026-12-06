@@ -46,6 +46,17 @@ export function validateStudent(formValues) {
     errors.cgpa = 'CGPA must be a number between 0 and 10.';
   }
 
+  if (formValues.internships !== undefined && formValues.internships !== '') {
+    const internshipsNum = Number(formValues.internships);
+    if (
+      Number.isNaN(internshipsNum) ||
+      !Number.isInteger(internshipsNum) ||
+      internshipsNum < 0
+    ) {
+      errors.internships = 'Must be a whole number 0 or more.';
+    }
+  }
+
   if (formValues.photo && typeof formValues.photo !== 'string') {
     errors.photo = 'Invalid photo.';
   }

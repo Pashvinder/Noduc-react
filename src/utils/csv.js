@@ -33,6 +33,7 @@ export function parseStudentsCsv(csvText) {
       cgpa: Number(row.cgpa) || 0,
       photo: row.photo || '',
       projects: Number(row.projects) || 0,
+      internships: Math.max(0, parseInt(row.internships, 10) || 0),
       skills: [],
       timeline: [],
     };

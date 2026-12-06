@@ -54,7 +54,7 @@ export async function predictCareer(student) {
     .join(', ');
 
   const prompt = `Suggest 3 career roles and 3 skill gaps for this student.
-Name: ${student.name}, Branch: ${student.branch}, Semester: ${student.semester}, CGPA: ${student.cgpa}, Skills: ${skillsText || 'None listed'}.
+Name: ${student.name}, Branch: ${student.branch}, Semester: ${student.semester}, CGPA: ${student.cgpa}, Projects: ${student.projects || 0}, Internships: ${student.internships || 0}, Skills: ${skillsText || 'None listed'}.
 Return JSON: { "roles": [{ "title": "...", "reason": "..." }], "skillGaps": ["...", "...", "..."] }`;
 
   return askGroqJson(prompt);
@@ -66,6 +66,7 @@ export async function findTeammates(projectIdea, students) {
     name: s.name,
     branch: s.branch,
     cgpa: s.cgpa,
+    internships: s.internships || 0,
     skills: (s.skills || []).map((sk) => sk.name),
   }));
 
