@@ -1,6 +1,6 @@
 /*
- * Styles for Students directory controls and responsive card grid.
- * Course concept: CSS Grid, mobile-first breakpoints (768px, 1024px).
+ * Styles for Students directory controls and semantic data table.
+ * Course concept: Responsive horizontal scroll wrapper, sticky table header, theme tokens.
  */
 .students-subtitle {
   margin-top: var(--space-1);
@@ -24,44 +24,6 @@
   flex: 1;
 }
 
-.students-view-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.view-toggle {
-  display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background-color: var(--surface);
-}
-
-.view-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
-}
-
-.view-toggle-btn:hover {
-  background-color: var(--surface-2);
-  color: var(--text);
-}
-
-.view-toggle-active {
-  background-color: var(--accent-soft);
-  color: var(--primary);
-}
-
 .students-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -69,24 +31,23 @@
   align-items: center;
 }
 
-.students-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-}
-
 .students-table-wrap {
   padding: 0;
   overflow-x: auto;
+  max-height: 70vh;
 }
 
 .students-table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
   font-size: var(--text-sm);
 }
 
 .students-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   text-align: left;
   padding: var(--space-3) var(--space-4);
   font-size: var(--text-xs);
@@ -113,64 +74,62 @@
   background-color: var(--surface-2);
 }
 
-.table-student-link {
-  font-weight: 600;
-  color: var(--text);
+.col-name {
+  width: 34%;
+  white-space: normal;
 }
 
-.table-student-link:hover {
-  color: var(--primary);
+.table-student-name {
+  font-weight: 600;
+  color: var(--text);
 }
 
 .table-muted {
   color: var(--text-muted);
 }
 
-.table-cgpa {
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.text-right {
+.col-num {
   text-align: right;
 }
 
-.table-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+.col-action {
+  text-align: center;
+  width: 56px;
 }
 
-.table-view-link {
-  padding: 4px var(--space-2);
-  font-weight: 600;
-  font-size: var(--text-xs);
+.table-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.table-icon-btn:hover {
+  background-color: var(--accent-soft);
+  color: var(--primary);
+}
+
+.table-icon-btn-danger:hover {
+  background-color: var(--danger-soft);
+  color: var(--danger);
 }
 
 .delete-confirm-copy {
   line-height: 1.5;
   color: var(--text);
   margin-bottom: var(--space-4);
-  max-width: 55ch;
 }
 
 @media (min-width: 768px) {
   .students-search-row {
     flex-direction: row;
     align-items: center;
-  }
-
-  .students-view-actions {
-    justify-content: flex-end;
-  }
-
-  .students-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .students-grid {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
