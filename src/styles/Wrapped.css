@@ -56,6 +56,13 @@
   text-transform: uppercase;
 }
 
+.wrapped-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
 .wrapped-sub {
   color: var(--text-muted);
 }
