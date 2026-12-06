@@ -1,6 +1,6 @@
 /*
- * Mobile-first responsive styles for Navbar.
- * Course concept: Flexbox, media queries (768px breakpoint), CSS variables.
+ * Styles for the sticky inner top bar with hamburger trigger and right actions.
+ * Course concept: Sticky positioning, Flexbox alignment, CSS custom properties.
  */
 .navbar-header {
   position: sticky;
@@ -15,64 +15,40 @@
   margin: 0 auto;
   padding: var(--space-2) var(--space-4);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
 }
 
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.navbar-hamburger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.navbar-hamburger:hover {
+  background-color: var(--surface-2);
+}
+
 .navbar-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  font-family: var(--font-heading);
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  min-height: 40px;
   color: var(--primary);
-}
-
-.navbar-logo-mark {
-  flex-shrink: 0;
-}
-
-.navbar-links {
-  display: none;
-  order: 3;
-  width: 100%;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding-top: var(--space-2);
-  padding-bottom: var(--space-2);
-  border-top: 1px solid var(--border);
-}
-
-.navbar-links-open {
-  display: flex;
-}
-
-.navbar-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  font-weight: 500;
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
-}
-
-.navbar-link:hover {
-  background-color: var(--surface-2);
-  color: var(--text);
-}
-
-.navbar-link-active {
-  background-color: var(--accent-soft);
-  color: var(--primary);
-  font-weight: 600;
 }
 
 .navbar-actions {
@@ -81,72 +57,13 @@
   gap: var(--space-2);
 }
 
-.navbar-user-chip {
-  display: none;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 4px var(--space-2);
-  background-color: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-}
-
-.navbar-user-name {
-  font-weight: 600;
-  color: var(--text);
-  max-width: 110px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.navbar-role-tag {
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 700;
-  color: var(--primary);
-}
-
 .navbar-icon-btn {
   min-width: 40px;
-}
-
-.navbar-logout-text {
-  display: none;
+  min-height: 40px;
 }
 
 @media (min-width: 768px) {
   .navbar-inner {
-    flex-wrap: nowrap;
     padding: var(--space-2) var(--space-5);
-  }
-
-  .navbar-toggle {
-    display: none;
-  }
-
-  .navbar-links {
-    display: flex;
-    order: 0;
-    width: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-1);
-    padding: 0;
-    border-top: none;
-  }
-
-  .navbar-link {
-    min-height: 36px;
-    padding: 6px var(--space-3);
-  }
-
-  .navbar-user-chip {
-    display: inline-flex;
-  }
-
-  .navbar-logout-text {
-    display: inline;
   }
 }
