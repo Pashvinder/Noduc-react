@@ -1,0 +1,98 @@
+/*
+ * Print-friendly stylesheet hiding navigation chrome and forcing black-on-white pages.
+ * Course concept: CSS @media print, page-break control, semantic print tokens.
+ */
+.reports-picker-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.report-pick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.report-pick-btn:hover { background-color: var(--surface-2); border-color: var(--border-strong); }
+.report-pick-active { border-color: var(--primary); background-color: var(--accent-soft); }
+.report-pick-title { font-weight: 700; font-size: var(--text-base); }
+.report-pick-meta { font-size: var(--text-xs); color: var(--text-muted); }
+
+.report-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.report-sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.report-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.report-meta-item {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+}
+
+.report-meta-label { display: block; font-size: var(--text-xs); color: var(--text-muted); }
+
+@media (min-width: 768px) {
+  .reports-picker-grid { grid-template-columns: repeat(3, 1fr); }
+  .report-meta-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media print {
+  body,
+  .app-shell,
+  .app-main,
+  .card,
+  .report-sheet,
+  .report-meta-item,
+  .subject-table th {
+    background: var(--print-bg) !important;
+    color: var(--print-text) !important;
+    box-shadow: none !important;
+  }
+
+  .navbar-header,
+  .drawer-panel,
+  .drawer-backdrop,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .card,
+  .report-meta-item,
+  .subject-table th,
+  .subject-table td {
+    border-color: var(--print-border) !important;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+}
