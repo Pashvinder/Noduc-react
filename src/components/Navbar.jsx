@@ -1,20 +1,18 @@
 /*
- * Sticky inner top bar with hamburger drawer trigger, Logo, and theme toggle.
- * Course concept: Context API consumption, useRef focus return, responsive bar.
+ * Sticky inner top bar with hamburger drawer trigger, Logo, a11y controls, and ProfileMenu.
+ * Course concept: useRef focus return, responsive bar, component composition.
  */
 import { useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, Sun, Moon } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext.jsx';
-import Button from './Button.jsx';
+import { Menu } from 'lucide-react';
 import Logo from './Logo.jsx';
 import Drawer from './layout/Drawer.jsx';
 import ProfileMenu from './layout/ProfileMenu.jsx';
+import AccessibilityControls from './layout/AccessibilityControls.jsx';
 import '../styles/Navbar.css';
 
 function Navbar() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const { theme, toggleTheme } = useTheme();
   const hamburgerRef = useRef(null);
 
   const closeDrawer = useCallback(() => {
@@ -43,15 +41,7 @@ function Navbar() {
           </div>
 
           <div className="navbar-actions">
-            <Button
-              variant="ghost"
-              size="small"
-              className="navbar-icon-btn"
-              onClick={toggleTheme}
-              ariaLabel={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-            >
-              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-            </Button>
+            <AccessibilityControls />
             <ProfileMenu />
           </div>
         </div>

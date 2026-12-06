@@ -96,7 +96,7 @@ function Drawer({ isOpen, onClose, triggerRef }) {
 
         <div className="drawer-footer">
           <span className="drawer-role-label">Role:</span>
-          <span className="drawer-role-value">{role || 'viewer'}</span>
+          <span className="drawer-role-value">{role || 'Guest'}</span>
         </div>
       </aside>
     </>

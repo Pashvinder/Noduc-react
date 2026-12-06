@@ -104,6 +104,23 @@ a:hover {
   border: 0;
 }
 
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: var(--space-4);
+  z-index: 300;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+  color: var(--text-on-primary);
+}
+
 @media (min-width: 768px) {
   .page-header {
     flex-direction: row;

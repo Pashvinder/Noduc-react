@@ -12,8 +12,11 @@ import '../styles/Home.css';
 function Home() {
   return (
     <div className="home-page">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       <HomeNavbar />
-      <main className="home-main">
+      <main id="main-content" tabIndex={-1} className="home-main">
         <HomeHero />
         <HomeInside />
         <HomeMapStrip />

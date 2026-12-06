@@ -1,0 +1,34 @@
+/*
+ * Styles for AccessibilityControls icon buttons using theme tokens.
+ * Course concept: Flexbox row, accessible focus/active states.
+ */
+.a11y-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.a11y-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.a11y-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.a11y-btn-active {
+  background-color: var(--accent-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}

@@ -83,3 +83,23 @@
   --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.32);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
 }
+
+[data-font-scale='large'] {
+  font-size: 112.5%;
+}
+
+[data-contrast='high'] {
+  --border: #3a4f3a;
+  --border-strong: #1e231e;
+  --text: #0b110b;
+  --text-muted: #1e231e;
+  --primary: #006600;
+}
+
+[data-theme='dark'][data-contrast='high'] {
+  --border: #7ea37e;
+  --border-strong: #b8d4b8;
+  --text: #ffffff;
+  --text-muted: #e8ede8;
+  --primary: #79cc79;
+}
