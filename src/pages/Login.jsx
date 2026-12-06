@@ -23,7 +23,6 @@ function Login() {
   const [failedCount, setFailedCount] = useState(0);
   const [lockSeconds, setLockSeconds] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const { role, signIn } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -53,7 +52,6 @@ function Login() {
   async function handleSubmit(event) {
     event.preventDefault();
     if (lockSeconds > 0 || isSubmitting) return;
-
     if (!email.trim() || !password) {
       setErrorMessage('Email and password required');
       return;
@@ -64,9 +62,7 @@ function Login() {
     try {
       const res = await signIn(email.trim(), password);
       setFailedCount(0);
-      if (res && res.claimFailed) {
-        showToast('No matching student record', 'error');
-      }
+      if (res && res.claimFailed) showToast('No matching student record', 'error');
       const nextRole = res && res.profile ? res.profile.role : 'viewer';
       const target = from && from !== '/login' ? from : getRoleHome(nextRole);
       navigate(target, { replace: true });
@@ -75,9 +71,7 @@ function Login() {
       const nextAttempts = failedCount + 1;
       setFailedCount(nextAttempts);
       setErrorMessage('Wrong email or password');
-      if (nextAttempts >= MAX_ATTEMPTS) {
-        setLockSeconds(LOCK_SECONDS);
-      }
+      if (nextAttempts >= MAX_ATTEMPTS) setLockSeconds(LOCK_SECONDS);
     } finally {
       setIsSubmitting(false);
     }
@@ -89,20 +83,13 @@ function Login() {
     <main className="login-page">
       <section className="login-card">
         <header className="login-header">
-          <Link to="/" className="login-brand-row" aria-label="Nodus home">
-            <Logo size={30} />
-          </Link>
+          <Link to="/" className="login-brand-row" aria-label="Nodus home"><Logo size={30} /></Link>
           <h1 className="login-title">Sign in</h1>
           <p className="login-subtitle">Nodus Student Portal</p>
         </header>
 
         <form onSubmit={handleSubmit} className="login-form" noValidate>
-          {errorMessage && (
-            <div className="login-alert login-alert-error" role="alert">
-              {errorMessage}
-            </div>
-          )}
-
+          {errorMessage && <div className="login-alert login-alert-error" role="alert">{errorMessage}</div>}
           {isLocked && (
             <div className="login-alert login-alert-error" role="status" aria-live="polite">
               Too many attempts. Try again in {lockSeconds}s
@@ -114,34 +101,21 @@ function Login() {
             label="Email"
             type="email"
             value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              if (errorMessage) setErrorMessage('');
-            }}
+            onChange={(e) => { setEmail(e.target.value); if (errorMessage) setErrorMessage(''); }}
             placeholder="Email address"
             disabled={isLocked || isSubmitting}
             required
           />
-
           <PasswordField
             id="login-password"
             label="Password"
             value={password}
-            onChange={(val) => {
-              setPassword(val);
-              if (errorMessage) setErrorMessage('');
-            }}
+            onChange={(val) => { setPassword(val); if (errorMessage) setErrorMessage(''); }}
             placeholder="Password"
             disabled={isLocked || isSubmitting}
             showRules={false}
           />
-
-          <Button
-            type="submit"
-            variant="primary"
-            className="login-submit"
-            disabled={isSubmitting || isLocked}
-          >
+          <Button type="submit" variant="primary" className="login-submit" disabled={isSubmitting || isLocked}>
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </Button>
         </form>
