@@ -100,7 +100,7 @@ function StudentQuickView({ student, onClose }) {
         )}
 
         <div className="quick-view-actions">
-          <Link to={`/wrapped/${student.id}`} className="quick-view-link" onClick={onClose}>
+          <Link to={`/wrapped/${student.id}`} state={{ from: '/students' }} className="quick-view-link" onClick={onClose}>
             <Sparkles size={14} /><span>Wrapped</span>
           </Link>
           <Link to={`/students/${student.id}`} className="quick-view-link quick-view-link-primary" onClick={onClose}>

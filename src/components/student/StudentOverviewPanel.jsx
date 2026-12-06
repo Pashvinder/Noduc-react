@@ -23,6 +23,7 @@ import Timeline from '../Timeline.jsx';
 import EmptyState from '../EmptyState.jsx';
 import { AlertsStrip } from './AlertsStrip.jsx';
 import { GoalPlannerCard, ClassStandingCard } from './GoalPlannerCard.jsx';
+import WrapBannerCard from './WrapBannerCard.jsx';
 import '../../styles/StudentPortalExtra.css';
 
 function StudentOverviewPanel({ student, records = [], classStats = null, isSelf = false }) {
@@ -53,10 +54,20 @@ function StudentOverviewPanel({ student, records = [], classStats = null, isSelf
   const creditsEarned = totalCredits(sorted);
   const avgAtt = averageAttendance(sorted);
   const nodusScore = calculateScore({ ...student, cgpa });
+  const latestHasPending = Boolean(latestRec && alerts.some((a) => a.id === `pending-${latestRec.semester}`));
 
   return (
     <div className="portal-panel">
       <AlertsStrip alerts={alerts} />
+
+      {latestRec && (
+        <WrapBannerCard
+          studentId={student.id}
+          latestSem={latestRec.semester}
+          hasPending={latestHasPending}
+          isSelf={isSelf}
+        />
+      )}
 
       <div className="portal-kpi-grid">
         <MiniStat label="CGPA" value={cgpa.toFixed(2)} sub="Scale of 10" icon={Award} tone="success" />

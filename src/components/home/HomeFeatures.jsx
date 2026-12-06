@@ -3,7 +3,7 @@
  * Course concept: CSS Grid, React Router Link, role-scoped links.
  */
 import { Link } from 'react-router-dom';
-import { FolderKanban, Printer, Swords, Compass, User, FileText } from 'lucide-react';
+import { FolderKanban, Sparkles, Swords, Compass, User, FileText } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useStudents } from '../../context/StudentContext.jsx';
 import '../../styles/HomeSections.css';
@@ -22,7 +22,7 @@ function HomeFeatures() {
       ]
     : [
         { to: '/students', icon: FolderKanban, title: 'Manage Student Profiles', desc: 'Add, edit, search and filter every student record in one place.' },
-        { to: `/wrapped/${firstId}`, icon: Printer, title: 'Print Student Details', desc: "Export any student's full profile as a clean printable summary." },
+        { to: `/wrapped/${firstId}`, icon: Sparkles, title: 'Student Wrapped', desc: "Play any student's story-style semester recap with music." },
         { to: '/battle', icon: Swords, title: 'Battle Mode', desc: 'Compare two students head-to-head across every stat that matters.' },
         { to: '/career', icon: Compass, title: 'Career Path', desc: 'Predict the best career track based on skills and academic profile.' },
       ];

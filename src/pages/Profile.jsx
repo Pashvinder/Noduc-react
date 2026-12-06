@@ -46,7 +46,7 @@ function Profile() {
     <section className="page-section">
       <div className="profile-nav">
         <Link to="/students" className="profile-back-link"><ArrowLeft size={16} /><span>Back to Students</span></Link>
-        <Link to={`/wrapped/${student.id}`} className="profile-wrapped-link"><Sparkles size={15} /><span>Semester Wrapped</span></Link>
+        <Link to={`/wrapped/${student.id}`} state={{ from: `/students/${student.id}` }} className="profile-wrapped-link"><Sparkles size={15} /><span>Wrapped</span></Link>
       </div>
 
       <header className="card profile-header">

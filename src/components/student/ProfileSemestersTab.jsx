@@ -75,6 +75,7 @@ function ProfileSemestersTab({ studentId, student, allowEdit = false }) {
           classStats={classStats}
           subjectAverages={subjectAvgs}
           isSelf={false}
+          wrappedTo={`/wrapped/${studentId}/${activeSubTab}`}
         />
       )}
 

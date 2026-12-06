@@ -2,7 +2,8 @@
  * Reusable single-semester detail panel with tiles, subject table, charts, and tips.
  * Course concept: Derived metrics, grouped SVG charts, privacy-safe averages.
  */
-import { AlertTriangle, Award, BookOpen, Percent, TrendingUp, Printer, Download } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { AlertTriangle, Award, BookOpen, Percent, TrendingUp, Printer, Download, Play } from 'lucide-react';
 import { calculateSgpa, totalCredits, compareWithPrevious, getSubjectResult } from '../../utils/semesterStats.js';
 import { bestAndWeakSubjects } from '../../utils/semesterAlerts.js';
 import { ATTENDANCE_MIN } from '../../utils/gradeScale.js';
@@ -12,6 +13,7 @@ import Button from '../Button.jsx';
 import EmptyState from '../EmptyState.jsx';
 import SubjectTable from './SubjectTable.jsx';
 import StudyTipsCard from './StudyTipsCard.jsx';
+import '../../styles/WrapBanner.css';
 
 function StudentSemesterPanel({
   record,
@@ -19,9 +21,11 @@ function StudentSemesterPanel({
   classStats = null,
   subjectAverages = {},
   isSelf = false,
+  wrappedTo = '',
   onPrintReport = null,
   onDownloadCsv = null,
 }) {
+  const location = useLocation();
   if (!record) {
     return <EmptyState title="No semester data" description="Marks for this semester are not added yet." />;
   }
@@ -63,10 +67,20 @@ function StudentSemesterPanel({
         {classStats && classStats.student_count >= 5 && <MiniStat label="Class avg SGPA" value={classStats.avg_sgpa} sub={`${classStats.student_count} students`} />}
       </div>
 
-      {isSelf && (onPrintReport || onDownloadCsv) && (
+      {(isSelf || wrappedTo) && (
         <div className="portal-actions-row">
-          {onPrintReport && <Button variant="secondary" size="small" onClick={onPrintReport}><Printer size={15} /><span>Print report</span></Button>}
-          {onDownloadCsv && <Button variant="secondary" size="small" onClick={onDownloadCsv}><Download size={15} /><span>Download CSV</span></Button>}
+          {(wrappedTo || isSelf) && (
+            <Link
+              to={wrappedTo || `/me/wrapped/${sem}`}
+              state={{ from: `${location.pathname}${location.search || ''}` }}
+              className="wrap-inline-link"
+            >
+              <Play size={14} aria-hidden="true" />
+              <span>Play wrapped</span>
+            </Link>
+          )}
+          {isSelf && onPrintReport && <Button variant="secondary" size="small" onClick={onPrintReport}><Printer size={15} /><span>Print report</span></Button>}
+          {isSelf && onDownloadCsv && <Button variant="secondary" size="small" onClick={onDownloadCsv}><Download size={15} /><span>Download CSV</span></Button>}
         </div>
       )}
 

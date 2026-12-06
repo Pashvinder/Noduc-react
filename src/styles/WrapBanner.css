@@ -1,0 +1,74 @@
+/*
+ * Styles for Nodus Wrapped entry banner tile and inline semester/reports Play buttons.
+ * Course concept: Flexbox layout, theme tokens, responsive CTA links.
+ */
+.wrap-banner-tile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.wrap-banner-copy { display: flex; flex-direction: column; gap: 4px; }
+.wrap-banner-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.wrap-banner-title { font-size: var(--text-lg); color: var(--text-on-primary); }
+.wrap-banner-sub { font-size: var(--text-sm); opacity: 0.92; }
+
+.wrap-banner-tag {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text-on-primary) 20%, transparent);
+  color: var(--text-on-primary);
+  text-transform: uppercase;
+}
+
+.wrap-banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+.wrap-banner-cta,
+.wrap-banner-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.wrap-banner-cta {
+  background-color: var(--text-on-primary);
+  color: var(--primary);
+}
+.wrap-banner-cta:hover { color: var(--primary-hover); }
+
+.wrap-banner-secondary {
+  border: 1px solid color-mix(in srgb, var(--text-on-primary) 55%, transparent);
+  color: var(--text-on-primary);
+}
+.wrap-banner-secondary:hover {
+  color: var(--text-on-primary);
+  background-color: color-mix(in srgb, var(--text-on-primary) 14%, transparent);
+}
+
+.wrap-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.wrap-inline-link:hover { background-color: var(--primary-hover); color: var(--text-on-primary); }

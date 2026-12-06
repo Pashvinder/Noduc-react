@@ -3,10 +3,10 @@
  * Course concept: Browser autoplay gesture gate, Avatar reuse, staggered Reveal.
  */
 import { Play } from 'lucide-react';
-import Avatar from '../Avatar.jsx';
-import Reveal from './Reveal.jsx';
-import WrapDoodles from './WrapDoodles.jsx';
-import '../../styles/wrapSlides.css';
+import Avatar from '../../Avatar.jsx';
+import Reveal from '../Reveal.jsx';
+import WrapDoodles from '../WrapDoodles.jsx';
+import '../../../styles/wrapSlides.css';
 
 function IntroSlide({ data, isStarted = false, onStart }) {
   function handleStartClick(event) {

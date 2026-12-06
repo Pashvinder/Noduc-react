@@ -3,8 +3,8 @@
  * Course concept: Print stylesheet integration, query params, async loading states.
  */
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Printer, Download } from 'lucide-react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { Printer, Download, Play } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { getSemestersForStudent } from '../services/semesterService.js';
 import { calculateSgpa } from '../utils/semesterStats.js';
@@ -16,6 +16,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import SemesterReportCard from '../components/student/SemesterReportCard.jsx';
 import ProgressReportCard from '../components/student/ProgressReportCard.jsx';
 import { UnlinkedStudentNotice } from '../components/student/AlertsStrip.jsx';
+import '../styles/WrapBanner.css';
 
 function StudentReports() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -74,6 +75,16 @@ function StudentReports() {
           <p className="student-portal-meta">Select a semester card or full progress report to print</p>
         </div>
         <div className="portal-actions-row">
+          {available.length > 0 && (
+            <Link
+              to={selectedRecord ? `/me/wrapped/${selectedRecord.semester}` : '/me/wrapped/all'}
+              state={{ from: selectedRecord ? `/me/reports?sem=${selectedRecord.semester}` : '/me/reports' }}
+              className="wrap-inline-link"
+            >
+              <Play size={14} aria-hidden="true" />
+              <span>Play wrapped</span>
+            </Link>
+          )}
           {available.length > 0 && (
             <Button variant="secondary" size="small" onClick={handleDownloadCsv}>
               <Download size={15} />
