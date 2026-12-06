@@ -1,0 +1,118 @@
+/*
+ * Styles for student portal header, semester tabs, alerts, charts grid, and tables.
+ * Course concept: CSS Grid, Flexbox, theme tokens, responsive mobile-first design.
+ */
+.student-portal-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.student-portal-id {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.student-portal-meta {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.student-portal-batch {
+  font-size: var(--text-xs);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.sem-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-2);
+}
+
+.sem-tab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sem-tab-link:hover {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+.sem-tab-active {
+  background-color: var(--accent-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.sem-current-tag {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+}
+
+.portal-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.portal-two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.portal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.portal-panel h2 { font-size: var(--text-lg); }
+
+.alerts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.alert-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+
+.alert-card-danger { background-color: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.alert-card-warning { background-color: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+.alert-card-info { background-color: var(--accent-soft); border-color: var(--border-strong); color: var(--primary); }
+
+@media (min-width: 768px) {
+  .portal-kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .portal-two-col { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .portal-kpi-grid { grid-template-columns: repeat(6, 1fr); }
+}
