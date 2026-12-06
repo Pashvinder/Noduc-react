@@ -1,5 +1,5 @@
 /*
- * Students directory page with search, filter, sort, pagination, and Admin CRUD modals.
+ * Students directory page with search, filter, sort, quick-view popup, and Admin CRUD.
  * Course concept: useMemo, useCallback, Context API, Modal, role-based UI guards.
  */
 import { useState, useMemo, useCallback } from 'react';
@@ -12,6 +12,7 @@ import { filterAndSortStudents } from '../utils/studentFilters.js';
 import SearchBar from '../components/SearchBar.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import StudentsTable from '../components/StudentsTable.jsx';
+import StudentQuickView from '../components/StudentQuickView.jsx';
 import StudentModals from '../components/StudentModals.jsx';
 import Pagination from '../components/Pagination.jsx';
 import Button from '../components/Button.jsx';
@@ -36,6 +37,7 @@ function Students() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [viewingStudent, setViewingStudent] = useState(null);
   const [editingStudent, setEditingStudent] = useState(null);
   const [deletingStudent, setDeletingStudent] = useState(null);
   const debouncedSearch = useDebounce(searchText, 300);
@@ -46,13 +48,11 @@ function Students() {
   );
 
   const hasActiveFilters = Boolean(searchText.trim()) || branch !== 'ALL' || semester !== 'ALL' || minCgpa !== '0' || sortBy !== 'newest';
+  const handleView = useCallback((student) => { setViewingStudent(student); }, []);
   const handleEdit = useCallback((student) => { setEditingStudent(student); setIsFormOpen(true); }, []);
   const handleDelete = useCallback((student) => { setDeletingStudent(student); }, []);
   const closeForm = () => { setIsFormOpen(false); setEditingStudent(null); };
-
-  function updateFilter(setter) {
-    return (value) => { setter(value); setCurrentPage(1); };
-  }
+  const updateFilter = (setter) => (value) => { setter(value); setCurrentPage(1); };
 
   function clearFilters() {
     setSearchText(''); setBranch('ALL'); setSemester('ALL'); setMinCgpa('0'); setSortBy('newest'); setCurrentPage(1);
@@ -61,13 +61,8 @@ function Students() {
   async function handleFormSubmit(formData) {
     setIsSubmitting(true);
     try {
-      if (editingStudent) {
-        await updateStudent(editingStudent.id, formData);
-        showToast('Saved');
-      } else {
-        await addStudent(formData);
-        showToast('Student added');
-      }
+      if (editingStudent) { await updateStudent(editingStudent.id, formData); showToast('Saved'); }
+      else { await addStudent(formData); showToast('Student added'); }
       closeForm();
     } catch (error) {
       showToast(error.message || 'Save failed', 'error');
@@ -113,9 +108,7 @@ function Students() {
         {isAdmin && (
           <div className="students-toolbar">
             <CsvImportButton onImport={handleCsvImport} onError={(msg) => showToast(msg, 'error')} />
-            <Button onClick={() => { setEditingStudent(null); setIsFormOpen(true); }}>
-              <Plus size={18} /><span>Add student</span>
-            </Button>
+            <Button onClick={() => { setEditingStudent(null); setIsFormOpen(true); }}><Plus size={18} /><span>Add student</span></Button>
           </div>
         )}
       </header>
@@ -135,9 +128,10 @@ function Students() {
         <EmptyState title="No students yet" description={hasActiveFilters ? 'Try clearing filters.' : 'Add a student to begin.'} />
       )}
       {!isLoading && !errorMessage && pagedStudents.length > 0 && (
-        <StudentsTable students={pagedStudents} isAdmin={isAdmin} onEdit={handleEdit} onDelete={handleDelete} />
+        <StudentsTable students={pagedStudents} isAdmin={isAdmin} onView={handleView} onEdit={handleEdit} onDelete={handleDelete} />
       )}
       <Pagination currentPage={safePage} totalPages={totalPages} onPageChange={setCurrentPage} />
+      <StudentQuickView student={viewingStudent} onClose={() => setViewingStudent(null)} />
       <StudentModals
         isFormOpen={isFormOpen} editingStudent={editingStudent} isSubmitting={isSubmitting} onFormClose={closeForm}
         onFormSubmit={handleFormSubmit} deletingStudent={deletingStudent} onDeleteClose={() => setDeletingStudent(null)}

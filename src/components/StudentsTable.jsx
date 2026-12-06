@@ -4,7 +4,7 @@
  */
 import StudentRow from './StudentRow.jsx';
 
-function StudentsTable({ students, isAdmin, onEdit, onDelete }) {
+function StudentsTable({ students, isAdmin, onView, onEdit, onDelete }) {
   return (
     <div className="card students-table-wrap">
       <table className="students-table">
@@ -26,6 +26,7 @@ function StudentsTable({ students, isAdmin, onEdit, onDelete }) {
               key={student.id}
               student={student}
               isAdmin={isAdmin}
+              onView={onView}
               onEdit={onEdit}
               onDelete={onDelete}
             />
