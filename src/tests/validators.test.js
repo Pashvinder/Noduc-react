@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { validateStudent } from '../utils/validators.js';
 
 describe('validateStudent', () => {
-  it('returns no errors for a valid student object', () => {
+  it('returns no errors when photo is omitted and internships is 0 or positive', () => {
     const errors = validateStudent({
       name: 'Aarav Sharma',
       rollNo: '2510990101',
@@ -14,8 +14,33 @@ describe('validateStudent', () => {
       branch: 'CSE',
       semester: 3,
       cgpa: 9.2,
+      internships: 0,
     });
     expect(Object.keys(errors)).toHaveLength(0);
+  });
+
+  it('rejects negative or non-integer internships', () => {
+    const negErrors = validateStudent({
+      name: 'Aarav Sharma',
+      rollNo: '2510990101',
+      email: 'aarav@chitkara.edu.in',
+      branch: 'CSE',
+      semester: 3,
+      cgpa: 9.2,
+      internships: -1,
+    });
+    expect(negErrors.internships).toBeDefined();
+
+    const floatErrors = validateStudent({
+      name: 'Aarav Sharma',
+      rollNo: '2510990101',
+      email: 'aarav@chitkara.edu.in',
+      branch: 'CSE',
+      semester: 3,
+      cgpa: 9.2,
+      internships: 1.5,
+    });
+    expect(floatErrors.internships).toBeDefined();
   });
 
   it('flags missing required fields and invalid email/cgpa/semester', () => {
