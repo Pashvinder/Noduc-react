@@ -5,6 +5,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { DOODLE_ASSETS, ScribbleUnderline, CurvedArrow, DoodleSticker } from './Doodles.jsx';
+import HomeNodeBoard from './HomeNodeBoard.jsx';
 
 function HomeHero() {
   return (
@@ -36,7 +37,7 @@ function HomeHero() {
       </div>
 
       <div className="home-hero-board-slot">
-        <div className="home-board-placeholder">Node board loading...</div>
+        <HomeNodeBoard />
       </div>
     </section>
   );
