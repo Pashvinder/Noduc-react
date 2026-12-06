@@ -3,7 +3,7 @@
  * Course concept: Controlled inputs, form validation, React Router navigation.
  */
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Input from '../components/Input.jsx';
 import Select from '../components/Select.jsx';
@@ -15,18 +15,28 @@ const ROLE_OPTIONS = [
   { value: 'viewer', label: 'Viewer (Read-only & AI tools)' },
 ];
 
+function getRedirectPath(locationState) {
+  const from = locationState && locationState.from;
+  if (typeof from === 'string' && from.startsWith('/') && from !== '/login') {
+    return from;
+  }
+  return '/dashboard';
+}
+
 function Login() {
   const [username, setUsername] = useState('');
   const [selectedRole, setSelectedRole] = useState('admin');
   const [errorMessage, setErrorMessage] = useState('');
   const { role, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTarget = getRedirectPath(location.state);
 
   useEffect(() => {
     if (role) {
-      navigate('/', { replace: true });
+      navigate(redirectTarget, { replace: true });
     }
-  }, [role, navigate]);
+  }, [role, navigate, redirectTarget]);
 
   function validateName(value) {
     if (!value.trim()) {
@@ -43,7 +53,7 @@ function Login() {
       return;
     }
     login(selectedRole, username.trim());
-    navigate('/', { replace: true });
+    navigate(redirectTarget, { replace: true });
   }
 
   return (
