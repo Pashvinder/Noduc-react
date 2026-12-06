@@ -9,6 +9,7 @@ import { useTheme } from '../context/ThemeContext.jsx';
 import Button from './Button.jsx';
 import Logo from './Logo.jsx';
 import Drawer from './layout/Drawer.jsx';
+import ProfileMenu from './layout/ProfileMenu.jsx';
 import '../styles/Navbar.css';
 
 function Navbar() {
@@ -51,6 +52,7 @@ function Navbar() {
             >
               {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </Button>
+            <ProfileMenu />
           </div>
         </div>
       </header>
