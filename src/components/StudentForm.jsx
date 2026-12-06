@@ -47,7 +47,7 @@ function parseSkillsText(text) {
     .filter((item) => item.name.length > 0);
 }
 
-function StudentForm({ initialData = null, onSubmit, onCancel }) {
+function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = false }) {
   const [name, setName] = useState(initialData ? initialData.name : '');
   const [rollNo, setRollNo] = useState(initialData ? initialData.rollNo : '');
   const [email, setEmail] = useState(initialData ? initialData.email : '');
@@ -60,6 +60,23 @@ function StudentForm({ initialData = null, onSubmit, onCancel }) {
     initialData ? formatSkillsText(initialData.skills) : 'React:80, JavaScript:85'
   );
   const [errors, setErrors] = useState({});
+
+  function validateField(field, nextValues = {}) {
+    const formValues = {
+      name,
+      rollNo,
+      email,
+      branch,
+      semester,
+      cgpa,
+      ...nextValues,
+    };
+    const allErrors = validateStudent(formValues);
+    setErrors((prev) => ({
+      ...prev,
+      [field]: allErrors[field] || '',
+    }));
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -85,26 +102,109 @@ function StudentForm({ initialData = null, onSubmit, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit} className="student-form" noValidate>
-      <Input id="sf-name" label="Full Name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} required />
+      <Input
+        id="sf-name"
+        label="Full Name"
+        value={name}
+        onChange={(e) => {
+          setName(e.target.value);
+          if (errors.name) validateField('name', { name: e.target.value });
+        }}
+        onBlur={() => validateField('name')}
+        error={errors.name}
+        required
+      />
       <div className="student-form-row">
-        <Input id="sf-roll" label="Roll Number" value={rollNo} onChange={(e) => setRollNo(e.target.value)} error={errors.rollNo} required />
-        <Input id="sf-email" label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} required />
+        <Input
+          id="sf-roll"
+          label="Roll Number"
+          value={rollNo}
+          onChange={(e) => {
+            setRollNo(e.target.value);
+            if (errors.rollNo) validateField('rollNo', { rollNo: e.target.value });
+          }}
+          onBlur={() => validateField('rollNo')}
+          error={errors.rollNo}
+          required
+        />
+        <Input
+          id="sf-email"
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (errors.email) validateField('email', { email: e.target.value });
+          }}
+          onBlur={() => validateField('email')}
+          error={errors.email}
+          required
+        />
       </div>
       <div className="student-form-row">
-        <Select id="sf-branch" label="Branch" value={branch} onChange={(e) => setBranch(e.target.value)} options={BRANCH_OPTIONS} error={errors.branch} required />
-        <Input id="sf-sem" label="Semester (1-8)" type="number" min="1" max="8" value={semester} onChange={(e) => setSemester(e.target.value)} error={errors.semester} required />
+        <Select
+          id="sf-branch"
+          label="Branch"
+          value={branch}
+          onChange={(e) => {
+            setBranch(e.target.value);
+            validateField('branch', { branch: e.target.value });
+          }}
+          options={BRANCH_OPTIONS}
+          error={errors.branch}
+          required
+        />
+        <Input
+          id="sf-sem"
+          label="Semester (1-8)"
+          type="number"
+          min="1"
+          max="8"
+          value={semester}
+          onChange={(e) => {
+            setSemester(e.target.value);
+            if (errors.semester) validateField('semester', { semester: e.target.value });
+          }}
+          onBlur={() => validateField('semester')}
+          error={errors.semester}
+          required
+        />
       </div>
       <div className="student-form-row">
-        <Input id="sf-cgpa" label="CGPA (0-10)" type="number" min="0" max="10" step="0.1" value={cgpa} onChange={(e) => setCgpa(e.target.value)} error={errors.cgpa} required />
+        <Input
+          id="sf-cgpa"
+          label="CGPA (0-10)"
+          type="number"
+          min="0"
+          max="10"
+          step="0.1"
+          value={cgpa}
+          onChange={(e) => {
+            setCgpa(e.target.value);
+            if (errors.cgpa) validateField('cgpa', { cgpa: e.target.value });
+          }}
+          onBlur={() => validateField('cgpa')}
+          error={errors.cgpa}
+          required
+        />
         <Select id="sf-mood" label="Mood" value={mood} onChange={(e) => setMood(e.target.value)} options={MOOD_OPTIONS} />
       </div>
       <div className="student-form-row">
         <Input id="sf-projects" label="Projects Count" type="number" min="0" value={projects} onChange={(e) => setProjects(e.target.value)} />
-        <Input id="sf-skills" label="Skills (Name:Level, ...)" value={skillsText} onChange={(e) => setSkillsText(e.target.value)} placeholder="React:85, Python:90" />
+        <Input
+          id="sf-skills"
+          label="Skills (Name:Level)"
+          value={skillsText}
+          onChange={(e) => setSkillsText(e.target.value)}
+          placeholder="React:85, Python:90"
+          helperText="Comma-separated pairs, e.g. React:85, Python:90"
+        />
       </div>
       <div className="student-form-actions">
-        <Button variant="secondary" onClick={onCancel}>Cancel</Button>
-        <Button type="submit" variant="primary">{initialData ? 'Save Changes' : 'Add Student'}</Button>
+        <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={isSubmitting}>
+          {isSubmitting ? 'Saving...' : initialData ? 'Save Changes' : 'Add Student'}
+        </Button>
       </div>
     </form>
   );
