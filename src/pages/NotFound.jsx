@@ -13,7 +13,7 @@ function NotFound({ message = 'The page you are looking for does not exist.' }) 
         <h2 className="not-found-title">Page Not Found</h2>
         <p className="not-found-text">{message}</p>
         <Link to="/" className="not-found-link">
-          Back to Dashboard
+          Back to Home
         </Link>
       </section>
     </main>

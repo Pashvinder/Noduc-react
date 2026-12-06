@@ -12,6 +12,7 @@ import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import AppLayout from './components/AppLayout.jsx';
 import Loader from './components/Loader.jsx';
 import Login from './pages/Login.jsx';
+import Home from './pages/Home.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Students from './pages/Students.jsx';
 import Profile from './pages/Profile.jsx';
@@ -31,10 +32,11 @@ function App() {
             <BrowserRouter>
               <Suspense fallback={<Loader message="Loading page..." />}>
                 <Routes>
+                  <Route path="/" element={<Home />} />
                   <Route path="/login" element={<Login />} />
                   <Route element={<ProtectedRoute />}>
                     <Route element={<AppLayout />}>
-                      <Route path="/" element={<Dashboard />} />
+                      <Route path="/dashboard" element={<Dashboard />} />
                       <Route path="/students" element={<Students />} />
                       <Route path="/students/:id" element={<Profile />} />
                       <Route path="/battle" element={<Battle />} />

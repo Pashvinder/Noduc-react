@@ -50,7 +50,7 @@ function Navbar() {
           aria-label="Primary navigation"
           className={isMenuOpen ? 'navbar-links navbar-links-open' : 'navbar-links'}
         >
-          <NavLink to="/" end className={getLinkClass} onClick={() => setIsMenuOpen(false)}>
+          <NavLink to="/dashboard" className={getLinkClass} onClick={() => setIsMenuOpen(false)}>
             Dashboard
           </NavLink>
           <NavLink to="/students" className={getLinkClass} onClick={() => setIsMenuOpen(false)}>
