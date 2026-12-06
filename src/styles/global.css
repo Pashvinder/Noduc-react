@@ -15,9 +15,11 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
+  font-size: var(--text-base);
   line-height: 1.5;
   overflow-x: hidden;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
 }
 
 h1,
@@ -25,8 +27,28 @@ h2,
 h3,
 h4 {
   font-family: var(--font-heading);
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
   color: var(--text);
+}
+
+h1 {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 input,
