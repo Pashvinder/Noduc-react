@@ -1,0 +1,52 @@
+/*
+ * Styles for student self-service profile edit sections and read-only grid.
+ * Course concept: CSS Grid, Flexbox rows, theme tokens.
+ */
+.readonly-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.readonly-item {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+}
+
+.readonly-label {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+}
+
+.editor-inline-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+@media (min-width: 768px) {
+  .readonly-grid { grid-template-columns: repeat(4, 1fr); }
+  .editor-inline-form { grid-template-columns: 1.5fr 1fr auto; }
+}
