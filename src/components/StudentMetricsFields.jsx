@@ -60,10 +60,10 @@ function StudentMetricsFields({ values, errors, onChange, onBlur }) {
       </div>
       <Input
         id="sf-skills"
-        label="Skills (Name:Level)"
+        label="Skills"
         value={values.skillsText}
         onChange={(e) => onChange('skillsText', e.target.value)}
-        placeholder="React:85, Python:90"
+        placeholder="Skill:Level (0-100)"
       />
     </>
   );

@@ -7,7 +7,7 @@ import { Search, X } from 'lucide-react';
 import Button from './Button.jsx';
 import '../styles/SearchBar.css';
 
-function SearchBar({ value, onChange, placeholder = 'Search by name or roll no...' }) {
+function SearchBar({ value, onChange, placeholder = 'Search students' }) {
   const inputRef = useRef(null);
 
   useEffect(() => {

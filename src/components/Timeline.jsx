@@ -9,8 +9,8 @@ function Timeline({ entries = [] }) {
   if (!entries || entries.length === 0) {
     return (
       <EmptyState
-        title="No timeline entries yet"
-        description="Milestones and achievements will appear here."
+        title="No milestones yet"
+        description="Achievements appear here."
       />
     );
   }

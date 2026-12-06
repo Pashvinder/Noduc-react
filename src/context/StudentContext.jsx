@@ -24,7 +24,7 @@ export function StudentProvider({ children }) {
       const data = await getAllStudents();
       setStudents(data);
     } catch (error) {
-      setErrorMessage(error.message || 'Unable to load students.');
+      setErrorMessage(error.message || 'Load failed');
     } finally {
       setIsLoading(false);
     }

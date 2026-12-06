@@ -32,7 +32,7 @@ function Career() {
       const data = await predictCareer(selectedStudent);
       setResult(data);
     } catch (error) {
-      setErrorMessage(error.message || 'Could not load career prediction.');
+      setErrorMessage(error.message || 'Prediction failed');
       setResult(null);
     } finally {
       setIsLoading(false);
@@ -47,7 +47,7 @@ function Career() {
     return (
       <section className="page-section">
         <h1>Career Path Predictor</h1>
-        <EmptyState title="No students available" description="Add a student first." />
+        <EmptyState title="No students yet" description="Add a student." />
       </section>
     );
   }
@@ -76,7 +76,7 @@ function Career() {
         <div className="career-select">
           <Select
             id="career-student"
-            label="Select Student"
+            label="Pick a student"
             value={String(selectedStudent.id)}
             onChange={(e) => setSelectedId(e.target.value)}
             options={options}

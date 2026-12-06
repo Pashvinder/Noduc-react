@@ -33,7 +33,7 @@ function Teammates() {
   async function runSearch(overrideIdea) {
     const query = (typeof overrideIdea === 'string' ? overrideIdea : projectIdea).trim();
     if (!query) {
-      setInputError('Describe your project idea or required skills to find matches.');
+      setInputError('Idea required');
       return;
     }
     setInputError('');
@@ -44,7 +44,7 @@ function Teammates() {
       const data = await findTeammates(query, students);
       setMatches(Array.isArray(data.matches) ? data.matches : []);
     } catch (error) {
-      setErrorMessage(error.message || 'Failed to find teammates.');
+      setErrorMessage(error.message || 'Search failed');
       setMatches([]);
     } finally {
       setIsLoading(false);
@@ -69,13 +69,13 @@ function Teammates() {
         <form onSubmit={handleSubmit} className="teammates-form" noValidate>
           <Input
             id="project-idea"
-            label="Project Idea"
+            label="Project idea"
             value={projectIdea}
             onChange={(e) => {
               setProjectIdea(e.target.value);
               if (inputError && e.target.value.trim()) setInputError('');
             }}
-            placeholder="e.g. Build an AI study planner in React and Python"
+            placeholder="Project idea"
             error={inputError}
             required
           />
@@ -111,7 +111,7 @@ function Teammates() {
       {errorMessage && <ErrorMessage message={errorMessage} onRetry={() => runSearch()} />}
 
       {!isLoading && !errorMessage && hasSearched && matches.length === 0 && (
-        <EmptyState title="No matches found" description="Try describing more skills needed." />
+        <EmptyState title="No matches" description="Try another idea." />
       )}
 
       {!isLoading && !errorMessage && matches.length > 0 && (

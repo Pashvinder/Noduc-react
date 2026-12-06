@@ -41,7 +41,7 @@ function Login() {
 
   function validateName(value) {
     if (!value.trim()) {
-      setErrorMessage('Enter your name to sign in.');
+      setErrorMessage('Username required');
       return false;
     }
     setErrorMessage('');
@@ -71,14 +71,14 @@ function Login() {
         <form onSubmit={handleSubmit} className="login-form" noValidate>
           <Input
             id="login-username"
-            label="Your Name"
+            label="Username"
             value={username}
             onChange={(event) => {
               setUsername(event.target.value);
               if (errorMessage && event.target.value.trim()) setErrorMessage('');
             }}
             onBlur={() => validateName(username)}
-            placeholder="e.g. Pashvinder"
+            placeholder="Username"
             error={errorMessage}
             required
           />

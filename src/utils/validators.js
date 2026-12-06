@@ -8,21 +8,21 @@ export function validateStudent(formValues) {
   const errors = {};
 
   if (!formValues.name || !formValues.name.trim()) {
-    errors.name = 'Name is required.';
+    errors.name = 'Name required';
   }
 
   if (!formValues.rollNo || !formValues.rollNo.trim()) {
-    errors.rollNo = 'Roll number is required.';
+    errors.rollNo = 'Roll no. required';
   }
 
   if (!formValues.email || !formValues.email.trim()) {
-    errors.email = 'Email is required.';
+    errors.email = 'Email required';
   } else if (!EMAIL_REGEX.test(formValues.email.trim())) {
-    errors.email = 'Enter a valid email address.';
+    errors.email = 'Invalid email';
   }
 
   if (!formValues.branch || !formValues.branch.trim()) {
-    errors.branch = 'Branch is required.';
+    errors.branch = 'Branch required';
   }
 
   const semesterNum = Number(formValues.semester);
@@ -33,7 +33,7 @@ export function validateStudent(formValues) {
     semesterNum < 1 ||
     semesterNum > 8
   ) {
-    errors.semester = 'Semester must be a whole number from 1 to 8.';
+    errors.semester = 'Semester 1 to 8';
   }
 
   const cgpaNum = Number(formValues.cgpa);
@@ -43,7 +43,7 @@ export function validateStudent(formValues) {
     cgpaNum < 0 ||
     cgpaNum > 10
   ) {
-    errors.cgpa = 'CGPA must be a number between 0 and 10.';
+    errors.cgpa = 'CGPA 0 to 10';
   }
 
   if (formValues.internships !== undefined && formValues.internships !== '') {
@@ -53,12 +53,12 @@ export function validateStudent(formValues) {
       !Number.isInteger(internshipsNum) ||
       internshipsNum < 0
     ) {
-      errors.internships = 'Must be a whole number 0 or more.';
+      errors.internships = 'Whole number 0+';
     }
   }
 
   if (formValues.photo && typeof formValues.photo !== 'string') {
-    errors.photo = 'Invalid photo.';
+    errors.photo = 'Invalid photo';
   }
 
   return errors;

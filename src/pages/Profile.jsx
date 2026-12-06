@@ -89,7 +89,7 @@ function Profile() {
           {activeTab === 'skills' && (
             <div className="profile-skills-list">
               {sortedSkills.length === 0 ? (
-                <EmptyState title="No skills listed" description="Edit this student to add skills and proficiency levels." />
+                <EmptyState title="No skills yet" description="Add skills in edit." />
               ) : (
                 sortedSkills.map((skill) => (
                   <SkillBar key={skill.name} name={skill.name} level={skill.level} />
@@ -104,8 +104,8 @@ function Profile() {
             <div className="profile-badges-list">
               {badges.length === 0 ? (
                 <EmptyState
-                  title="No badges earned yet"
-                  description="Badges unlock automatically from CGPA and hackathon milestones."
+                  title="No badges yet"
+                  description="Earned from CGPA or hackathons."
                 />
               ) : (
                 badges.map((badge) => (
