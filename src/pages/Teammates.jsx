@@ -8,6 +8,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { findTeammates } from '../services/groq.js';
 import Input from '../components/Input.jsx';
+import Avatar from '../components/Avatar.jsx';
 import Button from '../components/Button.jsx';
 import Loader from '../components/Loader.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
@@ -115,19 +116,31 @@ function Teammates() {
 
       {!isLoading && !errorMessage && matches.length > 0 && (
         <div className="teammates-grid">
-          {matches.map((match) => (
-            <article key={match.id || match.name} className="card teammate-card">
-              <div className="teammate-card-top">
-                <h2 className="teammate-name">
-                  <Link to={`/students/${match.id}`}>{match.name}</Link>
-                </h2>
-                <Link to={`/students/${match.id}`} className="teammate-profile-link" aria-label={`View ${match.name}`}>
-                  <ArrowUpRight size={16} />
-                </Link>
-              </div>
-              <p className="teammate-reason">{match.reason}</p>
-            </article>
-          ))}
+          {matches.map((match) => {
+            const matchedStudent = students.find(
+              (s) => String(s.id) === String(match.id) || s.name === match.name
+            );
+            return (
+              <article key={match.id || match.name} className="card teammate-card">
+                <div className="teammate-card-top">
+                  <div className="teammate-identity">
+                    <Avatar
+                      src={matchedStudent ? matchedStudent.photo : ''}
+                      name={match.name}
+                      size={36}
+                    />
+                    <h2 className="teammate-name">
+                      <Link to={`/students/${match.id}`}>{match.name}</Link>
+                    </h2>
+                  </div>
+                  <Link to={`/students/${match.id}`} className="teammate-profile-link" aria-label={`View ${match.name}`}>
+                    <ArrowUpRight size={16} />
+                  </Link>
+                </div>
+                <p className="teammate-reason">{match.reason}</p>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>

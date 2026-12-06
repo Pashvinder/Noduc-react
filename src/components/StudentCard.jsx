@@ -5,27 +5,16 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { Pencil, Trash2, ArrowUpRight } from 'lucide-react';
+import Avatar from './Avatar.jsx';
 import Button from './Button.jsx';
 import '../styles/StudentCard.css';
-
-function getInitials(name) {
-  if (!name) return '?';
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
-}
 
 function StudentCard({ student, isAdmin = false, onEdit, onDelete }) {
   return (
     <article className="student-card">
       <div className="student-card-top">
         <div className="student-card-identity">
-          <span className="student-card-avatar" aria-hidden="true">
-            {getInitials(student.name)}
-          </span>
+          <Avatar src={student.photo} name={student.name} size={40} />
           <div className="student-card-heading">
             <h2 className="student-card-name">
               <Link to={`/students/${student.id}`}>{student.name}</Link>

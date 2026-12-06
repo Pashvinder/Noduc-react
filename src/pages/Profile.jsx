@@ -7,6 +7,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { calculateBadges } from '../utils/badges.js';
+import Avatar from '../components/Avatar.jsx';
 import Tabs from '../components/Tabs.jsx';
 import SkillBar from '../components/SkillBar.jsx';
 import Badge from '../components/Badge.jsx';
@@ -20,16 +21,6 @@ const PROFILE_TABS = [
   { id: 'timeline', label: 'Timeline' },
   { id: 'badges', label: 'Badges' },
 ];
-
-function getInitials(name) {
-  if (!name) return '?';
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
-}
 
 function Profile() {
   const { id } = useParams();
@@ -64,9 +55,7 @@ function Profile() {
 
       <header className="card profile-header">
         <div className="profile-identity-wrap">
-          <span className="profile-avatar" aria-hidden="true">
-            {getInitials(student.name)}
-          </span>
+          <Avatar src={student.photo} name={student.name} size={56} />
           <div className="profile-identity">
             <h1>{student.name}</h1>
             <p className="profile-meta tabular-nums">

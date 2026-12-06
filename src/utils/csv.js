@@ -31,6 +31,7 @@ export function parseStudentsCsv(csvText) {
       branch: row.branch || 'CSE',
       semester: Number(row.semester) || 1,
       cgpa: Number(row.cgpa) || 0,
+      photo: row.photo || '',
       projects: Number(row.projects) || 0,
       skills: [],
       timeline: [],

@@ -6,6 +6,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { calculateBadges } from '../utils/badges.js';
+import Avatar from '../components/Avatar.jsx';
 import Badge from '../components/Badge.jsx';
 import SkillBar from '../components/SkillBar.jsx';
 import Button from '../components/Button.jsx';
@@ -44,10 +45,15 @@ function Wrapped() {
       <article className="wrapped-card">
         <header className="wrapped-header">
           <span className="wrapped-kicker">Semester {student.semester} Summary</span>
-          <h1>{student.name}</h1>
-          <p className="wrapped-sub tabular-nums">
-            {student.branch} · {student.rollNo}
-          </p>
+          <div className="wrapped-identity">
+            <Avatar src={student.photo} name={student.name} size={52} />
+            <div>
+              <h1>{student.name}</h1>
+              <p className="wrapped-sub tabular-nums">
+                {student.branch} · {student.rollNo}
+              </p>
+            </div>
+          </div>
         </header>
 
         <div className="wrapped-grid">

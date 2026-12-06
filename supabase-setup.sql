@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS students (
   branch text NOT NULL,
   semester integer NOT NULL CHECK (semester BETWEEN 1 AND 8),
   cgpa numeric NOT NULL CHECK (cgpa BETWEEN 0 AND 10),
+  photo text,
   skills jsonb NOT NULL DEFAULT '[]'::jsonb,
   timeline jsonb NOT NULL DEFAULT '[]'::jsonb,
   projects integer DEFAULT 0,
@@ -15,6 +16,14 @@ CREATE TABLE IF NOT EXISTS students (
 
 -- Migration for existing databases
 ALTER TABLE students DROP COLUMN IF EXISTS mood;
+ALTER TABLE students ADD COLUMN IF NOT EXISTS photo text;
+
+-- Storage setup for student profile photos:
+-- 1. In Supabase Dashboard -> Storage -> New bucket -> name: "student-photos", toggle Public ON.
+-- 2. Or run the SQL below and add public read/upload storage policies for bucket_id = 'student-photos'.
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('student-photos', 'student-photos', true)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO students (name, "rollNo", email, branch, semester, cgpa, projects, skills, timeline)
 VALUES
