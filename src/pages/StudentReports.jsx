@@ -4,10 +4,11 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Printer } from 'lucide-react';
+import { Printer, Download } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { getSemestersForStudent } from '../services/semesterService.js';
 import { calculateSgpa } from '../utils/semesterStats.js';
+import { buildSubjectsCsv, downloadCsvFile } from '../utils/csv.js';
 import Button from '../components/Button.jsx';
 import Loader from '../components/Loader.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
@@ -58,6 +59,13 @@ function StudentReports() {
   const available = records.filter((r) => Number(r.semester) <= Number(student.semester || 1));
   const selectedRecord = available.find((r) => String(r.semester) === String(selectedMode)) || null;
 
+  function handleDownloadCsv() {
+    const targetRecords = selectedMode !== 'full' && selectedRecord ? [selectedRecord] : available;
+    const suffix = selectedMode !== 'full' && selectedRecord ? `sem${selectedRecord.semester}` : 'all-semesters';
+    const csv = buildSubjectsCsv(student, targetRecords);
+    downloadCsvFile(`nodus-${student.rollNo}-${suffix}.csv`, csv);
+  }
+
   return (
     <section className="page-section">
       <header className="page-header no-print">
@@ -66,6 +74,12 @@ function StudentReports() {
           <p className="student-portal-meta">Select a semester card or full progress report to print</p>
         </div>
         <div className="portal-actions-row">
+          {available.length > 0 && (
+            <Button variant="secondary" size="small" onClick={handleDownloadCsv}>
+              <Download size={15} />
+              <span>Download CSV</span>
+            </Button>
+          )}
           <Button variant="primary" size="small" onClick={() => window.print()}>
             <Printer size={15} />
             <span>Print / Save as PDF</span>

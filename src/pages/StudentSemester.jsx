@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStudents } from '../context/StudentContext.jsx';
 import { getSemestersForStudent, getClassStats, getSubjectAverages } from '../services/semesterService.js';
+import { buildSubjectsCsv, downloadCsvFile } from '../utils/csv.js';
 import Loader from '../components/Loader.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import NotFound from './NotFound.jsx';
@@ -64,6 +65,12 @@ function StudentSemester() {
 
   const currentRecord = records.find((r) => Number(r.semester) === semNum) || null;
 
+  function handleDownloadCsv() {
+    if (!currentRecord) return;
+    const csv = buildSubjectsCsv(student, [currentRecord]);
+    downloadCsvFile(`nodus-${student.rollNo}-sem${semNum}.csv`, csv);
+  }
+
   return (
     <section className="page-section">
       <StudentPortalHeader student={student} activeTab={semNum} />
@@ -74,6 +81,7 @@ function StudentSemester() {
         subjectAverages={subjectAvgs}
         isSelf
         onPrintReport={() => navigate(`/me/reports?sem=${semNum}`)}
+        onDownloadCsv={currentRecord ? handleDownloadCsv : null}
       />
     </section>
   );
