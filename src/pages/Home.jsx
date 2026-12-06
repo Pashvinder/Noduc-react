@@ -1,23 +1,22 @@
 /*
- * Public Home landing page for Nodus.
- * Course concept: Public React Router route, semantic HTML sections.
+ * Public Home landing page styled as a campus notebook with floating pill navbar.
+ * Course concept: Semantic HTML composition, public React Router route, CSS grid paper.
  */
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import HomeNavbar from '../components/home/HomeNavbar.jsx';
+import HomeHero from '../components/home/HomeHero.jsx';
+import HomeInside from '../components/home/HomeInside.jsx';
+import HomeMapStrip from '../components/home/HomeMapStrip.jsx';
 import Footer from '../components/layout/Footer.jsx';
+import '../styles/Home.css';
 
 function Home() {
   return (
-    <div>
-      <main className="page-section">
-        <h1>Every student. One map.</h1>
-        <p>Track skills, projects, and student growth in one place.</p>
-        <div>
-          <Link to="/dashboard" className="dashboard-cta">
-            <span>Dashboard</span>
-            <ArrowRight size={16} />
-          </Link>
-        </div>
+    <div className="home-page">
+      <HomeNavbar />
+      <main className="home-main">
+        <HomeHero />
+        <HomeInside />
+        <HomeMapStrip />
       </main>
       <Footer />
     </div>
