@@ -9,7 +9,7 @@
 | CSS Grid | 2D rows and columns layout | `src/styles/Students.css`, `Dashboard.css`, `FilterBar.css` | Creates responsive 1/2/3/4 column card and tile grids | Q: How does `repeat(3, 1fr)` work? A: It creates three equal-width flexible columns. |
 | Media queries (mobile-first) | Base CSS for mobile, `min-width` rules for larger screens | `src/styles/global.css`, `Students.css`, `Dashboard.css` | Ensures 360px mobile works first, then scales at 768px and 1024px | Q: Why mobile-first? A: Base styles stay simple for small screens and progressively enhance for wider viewports. |
 | ES6+ features | Arrow functions, destructuring, spread `{ ...student, ...changes }` | `src/context/StudentContext.jsx`, `src/components/Button.jsx` | Keeps prop access and immutable state updates concise | Q: Why use spread on state updates? A: React compares references, so spread creates a new object without mutating state. |
-| Modules | `import` and `export` across separate files | All files in `src/` | Keeps each file focused, reusable, and under 150 lines | Q: Difference between default and named export? A: Default export allows one main value per file; named exports allow multiple. |
+| Modules | `import` and `export` across separate files | All files in `src/` | Keeps each file single-purpose, reusable, and under 150 lines | Q: Difference between default and named export? A: Default export allows one main value per file; named exports allow multiple. |
 | Promises, async/await, fetch | Non-blocking network calls | `src/services/groq.js`, `src/services/studentService.js` | Calls Groq REST API and Supabase asynchronously | Q: Why use `try/catch` with `async/await`? A: To catch rejected promises and show a readable error banner with Retry. |
 | localStorage & JSON | Browser persistence using `JSON.stringify` / `JSON.parse` | `src/hooks/useLocalStorage.js`, `src/utils/csv.js` | Persists auth role, theme, and local fallback student data | Q: Why `JSON.stringify`? A: `localStorage` only stores strings, so objects must be serialized. |
 | JSX, props, state | Declarative UI syntax, parent-to-child data, local memory | All components in `src/components/` and `src/pages/` | Builds interactive UI from reusable building blocks | Q: Difference between props and state? A: Props are read-only inputs from a parent; state is mutable data owned by the component. |
@@ -42,7 +42,7 @@
 
 ## Why Context API instead of Redux
 
-This app has 4 focused global domains (auth, theme, toasts, students) and simple CRUD actions. Built-in Context API with `useState` keeps the bundle small, avoids boilerplate, and matches basic React without external state libraries.
+This app has 4 dedicated global domains (auth, theme, toasts, students) and simple CRUD actions. Built-in Context API with `useState` keeps the bundle small, avoids boilerplate, and matches basic React without external state libraries.
 
 ## Why Supabase
 

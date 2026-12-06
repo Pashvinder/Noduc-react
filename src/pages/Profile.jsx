@@ -7,7 +7,6 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { calculateBadges } from '../utils/badges.js';
-import MoodTag from '../components/MoodTag.jsx';
 import Tabs from '../components/Tabs.jsx';
 import SkillBar from '../components/SkillBar.jsx';
 import Badge from '../components/Badge.jsx';
@@ -87,7 +86,6 @@ function Profile() {
             <span className="profile-stat-label">Projects</span>
             <strong className="profile-stat-value tabular-nums">{student.projects || 0}</strong>
           </div>
-          <MoodTag mood={student.mood} />
         </div>
       </header>
 
@@ -114,7 +112,7 @@ function Profile() {
               {badges.length === 0 ? (
                 <EmptyState
                   title="No badges earned yet"
-                  description="Badges unlock automatically from CGPA, mood, and hackathon milestones."
+                  description="Badges unlock automatically from CGPA and hackathon milestones."
                 />
               ) : (
                 badges.map((badge) => (

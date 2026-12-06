@@ -19,7 +19,6 @@ const mockStudent = {
   branch: 'CSE',
   semester: 3,
   cgpa: 9.2,
-  mood: 'On Fire',
 };
 
 describe('StudentCard', () => {

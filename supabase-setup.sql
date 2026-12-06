@@ -9,12 +9,14 @@ CREATE TABLE IF NOT EXISTS students (
   cgpa numeric NOT NULL CHECK (cgpa BETWEEN 0 AND 10),
   skills jsonb NOT NULL DEFAULT '[]'::jsonb,
   timeline jsonb NOT NULL DEFAULT '[]'::jsonb,
-  mood text DEFAULT 'Focused',
   projects integer DEFAULT 0,
   "createdAt" timestamptz NOT NULL DEFAULT now()
 );
 
-INSERT INTO students (name, "rollNo", email, branch, semester, cgpa, mood, projects, skills, timeline)
+-- Migration for existing databases
+ALTER TABLE students DROP COLUMN IF EXISTS mood;
+
+INSERT INTO students (name, "rollNo", email, branch, semester, cgpa, projects, skills, timeline)
 VALUES
   (
     'Aarav Sharma',
@@ -23,7 +25,6 @@ VALUES
     'CSE',
     3,
     9.2,
-    'On Fire',
     6,
     '[{"name":"React","level":88},{"name":"JavaScript","level":92}]'::jsonb,
     '[{"date":"2026-09-12","title":"SIH Internal Hackathon Winner","description":"Built campus attendance tracker."}]'::jsonb
@@ -35,7 +36,6 @@ VALUES
     'CSE-AIML',
     3,
     9.4,
-    'Grinding',
     5,
     '[{"name":"Python","level":94},{"name":"Machine Learning","level":86}]'::jsonb,
     '[{"date":"2026-09-20","title":"ML Study Jam Lead","description":"Mentored 40 first-year students."}]'::jsonb

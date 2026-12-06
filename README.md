@@ -11,7 +11,7 @@ React SPA built for Front End Engineering-II (25CSE0203) using Vite, React Route
 - **Role-Based Access:** Admin (add, edit, delete, CSV import) and Viewer (read-only browse, compare, AI tools).
 - **Dashboard:** Computed stats (total students, average CGPA, top performer, branch count) and recent students.
 - **Students Directory:** Debounced search (300ms), branch/semester/CGPA filters, sorting, pagination (9 per page), and CSV import.
-- **Student Profile:** Skill progress bars, auto-computed badges, journey timeline, mood tag, and Semester Wrapped view.
+- **Student Profile:** Skill progress bars, auto-computed badges, journey timeline, and Semester Wrapped view.
 - **Battle Mode:** Side-by-side comparison of two students with per-row winner highlights.
 - **AI Tools (Groq):** Career Path Predictor and Teammate Finder with loading, error, and retry states.
 - **Theme Toggle:** Light and dark mode persisted in `localStorage`.

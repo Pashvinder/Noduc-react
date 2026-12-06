@@ -17,14 +17,6 @@ const BRANCH_OPTIONS = [
   { value: 'ME', label: 'ME' },
 ];
 
-const MOOD_OPTIONS = [
-  { value: 'On Fire', label: 'On Fire' },
-  { value: 'Grinding', label: 'Grinding' },
-  { value: 'Focused', label: 'Focused' },
-  { value: 'Chill', label: 'Chill' },
-  { value: 'Burnt Out', label: 'Burnt Out' },
-];
-
 function formatSkillsText(skills) {
   if (!Array.isArray(skills) || skills.length === 0) {
     return '';
@@ -54,7 +46,6 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
   const [branch, setBranch] = useState(initialData ? initialData.branch : 'CSE');
   const [semester, setSemester] = useState(initialData ? String(initialData.semester) : '3');
   const [cgpa, setCgpa] = useState(initialData ? String(initialData.cgpa) : '8.0');
-  const [mood, setMood] = useState(initialData ? initialData.mood : 'Focused');
   const [projects, setProjects] = useState(initialData ? String(initialData.projects || 0) : '0');
   const [skillsText, setSkillsText] = useState(
     initialData ? formatSkillsText(initialData.skills) : 'React:80, JavaScript:85'
@@ -94,7 +85,6 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
       branch,
       semester: Number(semester),
       cgpa: Number(cgpa),
-      mood,
       projects: Math.max(0, Number(projects) || 0),
       skills: parseSkillsText(skillsText),
     });
@@ -187,19 +177,16 @@ function StudentForm({ initialData = null, onSubmit, onCancel, isSubmitting = fa
           error={errors.cgpa}
           required
         />
-        <Select id="sf-mood" label="Mood" value={mood} onChange={(e) => setMood(e.target.value)} options={MOOD_OPTIONS} />
+        <Input id="sf-projects" label="Projects" type="number" min="0" value={projects} onChange={(e) => setProjects(e.target.value)} />
       </div>
-      <div className="student-form-row">
-        <Input id="sf-projects" label="Projects Count" type="number" min="0" value={projects} onChange={(e) => setProjects(e.target.value)} />
-        <Input
-          id="sf-skills"
-          label="Skills (Name:Level)"
-          value={skillsText}
-          onChange={(e) => setSkillsText(e.target.value)}
-          placeholder="React:85, Python:90"
-          helperText="Comma-separated pairs, e.g. React:85, Python:90"
-        />
-      </div>
+      <Input
+        id="sf-skills"
+        label="Skills (Name:Level)"
+        value={skillsText}
+        onChange={(e) => setSkillsText(e.target.value)}
+        placeholder="React:85, Python:90"
+        helperText="Comma-separated pairs, e.g. React:85, Python:90"
+      />
       <div className="student-form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={isSubmitting}>

@@ -5,7 +5,6 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { Pencil, Trash2, ArrowUpRight } from 'lucide-react';
-import MoodTag from './MoodTag.jsx';
 import Button from './Button.jsx';
 import '../styles/StudentCard.css';
 
@@ -34,7 +33,6 @@ function StudentCard({ student, isAdmin = false, onEdit, onDelete }) {
             <p className="student-card-roll tabular-nums">{student.rollNo}</p>
           </div>
         </div>
-        <MoodTag mood={student.mood} />
       </div>
 
       <div className="student-card-meta">

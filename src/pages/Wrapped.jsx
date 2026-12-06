@@ -7,7 +7,6 @@ import { ArrowLeft, Printer } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
 import { calculateBadges } from '../utils/badges.js';
 import Badge from '../components/Badge.jsx';
-import MoodTag from '../components/MoodTag.jsx';
 import SkillBar from '../components/SkillBar.jsx';
 import Button from '../components/Button.jsx';
 import NotFound from './NotFound.jsx';
@@ -78,12 +77,6 @@ function Wrapped() {
         )}
 
         <div className="wrapped-footer">
-          <div>
-            <span className="wrapped-label">Current Mood</span>
-            <div className="wrapped-mood">
-              <MoodTag mood={student.mood} />
-            </div>
-          </div>
           <div>
             <span className="wrapped-label">Badges Earned</span>
             <div className="wrapped-badges">

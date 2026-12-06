@@ -13,10 +13,6 @@ export function calculateBadges(student) {
     earned.push({ id: 'top-performer', label: 'Top Performer', tone: 'success' });
   }
 
-  if (student.mood === 'On Fire') {
-    earned.push({ id: 'on-fire', label: 'On Fire', tone: 'warning' });
-  }
-
   const timelineList = Array.isArray(student.timeline) ? student.timeline : [];
   const hasHackathon = timelineList.some((entry) =>
     String(entry.title || '').toLowerCase().includes('hackathon')

@@ -5,10 +5,8 @@
 import { useState } from 'react';
 import { ArrowLeftRight, Check } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
-import { calculateBadges } from '../utils/badges.js';
 import Select from '../components/Select.jsx';
 import Button from '../components/Button.jsx';
-import MoodTag from '../components/MoodTag.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import '../styles/Battle.css';
 
@@ -58,7 +56,6 @@ function Battle() {
     { label: 'CGPA', left: leftStudent.cgpa, right: rightStudent.cgpa },
     { label: 'Skills', left: (leftStudent.skills || []).length, right: (rightStudent.skills || []).length },
     { label: 'Projects', left: leftStudent.projects || 0, right: rightStudent.projects || 0 },
-    { label: 'Badges', left: calculateBadges(leftStudent).length, right: calculateBadges(rightStudent).length },
     { label: 'Semester', left: leftStudent.semester, right: rightStudent.semester },
   ];
 
@@ -104,7 +101,6 @@ function Battle() {
           />
           <div className="battle-picker-meta">
             <span>{leftStudent.rollNo} · Sem {leftStudent.semester}</span>
-            <MoodTag mood={leftStudent.mood} />
           </div>
         </div>
 
@@ -125,7 +121,6 @@ function Battle() {
           />
           <div className="battle-picker-meta">
             <span>{rightStudent.rollNo} · Sem {rightStudent.semester}</span>
-            <MoodTag mood={rightStudent.mood} />
           </div>
         </div>
       </div>

@@ -14,7 +14,6 @@ import SearchBar from '../components/SearchBar.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import StudentCard from '../components/StudentCard.jsx';
 import StudentForm from '../components/StudentForm.jsx';
-import MoodTag from '../components/MoodTag.jsx';
 import Pagination from '../components/Pagination.jsx';
 import Modal from '../components/Modal.jsx';
 import Button from '../components/Button.jsx';
@@ -203,7 +202,6 @@ function Students() {
                 <th>Branch</th>
                 <th>Sem</th>
                 <th className="text-right">CGPA</th>
-                <th>Mood</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
@@ -219,7 +217,6 @@ function Students() {
                   <td>{student.branch}</td>
                   <td className="tabular-nums">Sem {student.semester}</td>
                   <td className="text-right tabular-nums table-cgpa">{student.cgpa}</td>
-                  <td><MoodTag mood={student.mood} /></td>
                   <td className="text-right">
                     <div className="table-actions">
                       <Link to={`/students/${student.id}`} className="table-view-link">

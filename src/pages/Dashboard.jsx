@@ -8,7 +8,6 @@ import { Users, Award, BookOpen, TrendingUp, ArrowRight, Swords, Compass, UserPl
 import { useAuth } from '../context/AuthContext.jsx';
 import { useStudents } from '../context/StudentContext.jsx';
 import { computeDashboardStats } from '../utils/stats.js';
-import MoodTag from '../components/MoodTag.jsx';
 import Loader from '../components/Loader.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -149,7 +148,6 @@ function Dashboard() {
                     </div>
                   </div>
                   <div className="recent-right">
-                    <MoodTag mood={student.mood} />
                     <span className="recent-cgpa tabular-nums">CGPA {student.cgpa}</span>
                   </div>
                 </li>
