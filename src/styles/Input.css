@@ -41,7 +41,7 @@
 
 .input-field-error:focus {
   border-color: var(--danger);
-  box-shadow: 0 0 0 3px rgba(197, 48, 48, 0.2);
+  box-shadow: 0 0 0 3px var(--danger-ring);
 }
 
 .input-helper-text {

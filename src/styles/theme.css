@@ -24,6 +24,7 @@
   --danger-soft: #fff5f5;
   --overlay-bg: rgba(15, 23, 15, 0.55);
   --focus-ring: rgba(0, 130, 0, 0.24);
+  --danger-ring: rgba(197, 48, 48, 0.2);
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -74,6 +75,7 @@
   --danger-soft: #2d1b1b;
   --overlay-bg: rgba(0, 0, 0, 0.7);
   --focus-ring: rgba(92, 184, 92, 0.32);
+  --danger-ring: rgba(252, 129, 129, 0.28);
   --paper: #141914;
   --grid-line: rgba(232, 237, 232, 0.06);
   --sticky-bg: #262b1c;

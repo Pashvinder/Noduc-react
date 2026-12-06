@@ -1,0 +1,39 @@
+/*
+ * Styles for BranchBreakdown card list and progress tracks.
+ * Course concept: Flexbox rows, theme tokens.
+ */
+.branch-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.branch-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-1);
+}
+
+.branch-name {
+  font-weight: 600;
+}
+
+.branch-count {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.branch-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  overflow: hidden;
+}
+
+.branch-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--primary);
+}

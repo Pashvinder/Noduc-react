@@ -2,6 +2,8 @@
  * Branch breakdown summary card showing student counts per department.
  * Course concept: Derived list rendering, CSS progress bars.
  */
+import '../styles/BranchBreakdown.css';
+
 function BranchBreakdown({ items }) {
   return (
     <section className="card dashboard-panel">
