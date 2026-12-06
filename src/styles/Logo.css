@@ -1,0 +1,22 @@
+/*
+ * Styles for the Nodus Logo mark and wordmark.
+ * Course concept: Flexbox inline alignment, CSS typography tokens.
+ */
+.nodus-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: inherit;
+  line-height: 1;
+}
+
+.nodus-logo-mark {
+  flex-shrink: 0;
+  display: block;
+}
+
+.nodus-logo-wordmark {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}

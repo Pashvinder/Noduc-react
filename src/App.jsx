@@ -30,7 +30,7 @@ function App() {
         <ToastProvider>
           <StudentProvider>
             <BrowserRouter>
-              <Suspense fallback={<Loader message="Loading page..." />}>
+              <Suspense fallback={<Loader message="Loading..." showLogo />}>
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/login" element={<Login />} />

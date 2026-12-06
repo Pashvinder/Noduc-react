@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="public/favicon.svg" alt="Nodus logo" width="36" height="36" />
+</p>
+
 # Nodus — Student Profile Management System
 
 React SPA built for Front End Engineering-II (25CSE0203) using Vite, React Router, Context API, Supabase, and the Groq API.

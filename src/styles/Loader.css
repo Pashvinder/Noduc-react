@@ -12,6 +12,11 @@
   color: var(--text-muted);
 }
 
+.loader-brand {
+  color: var(--primary);
+  margin-bottom: var(--space-1);
+}
+
 .loader-spinner {
   color: var(--primary);
   animation: spin 0.9s linear infinite;

@@ -20,6 +20,14 @@
   box-shadow: var(--shadow-sm);
 }
 
+.not-found-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  margin-bottom: var(--space-3);
+}
+
 .not-found-code {
   font-size: 3rem;
   color: var(--primary);

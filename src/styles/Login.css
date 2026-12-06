@@ -35,8 +35,9 @@
 }
 
 .login-title {
-  font-size: 1.75rem;
-  color: var(--primary);
+  margin-top: var(--space-3);
+  font-size: 1.4rem;
+  color: var(--text);
 }
 
 .login-subtitle {

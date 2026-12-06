@@ -8,6 +8,7 @@ import { Menu, X, Sun, Moon, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import Button from './Button.jsx';
+import Logo from './Logo.jsx';
 import '../styles/Navbar.css';
 
 function Navbar() {
@@ -29,21 +30,13 @@ function Navbar() {
   return (
     <header className="navbar-header">
       <div className="navbar-inner">
-        <NavLink to="/" className="navbar-brand" onClick={() => setIsMenuOpen(false)}>
-          <svg
-            className="navbar-logo-mark"
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle cx="6" cy="12" r="3" fill="currentColor" />
-            <circle cx="18" cy="6" r="3" fill="currentColor" />
-            <circle cx="18" cy="18" r="3" fill="currentColor" />
-            <path d="M8.7 10.7L15.3 7.3M8.7 13.3L15.3 16.7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <span>Nodus</span>
+        <NavLink
+          to="/"
+          className="navbar-brand"
+          aria-label="Nodus home"
+          onClick={() => setIsMenuOpen(false)}
+        >
+          <Logo size={24} />
         </NavLink>
 
         <nav
