@@ -1,10 +1,11 @@
 /*
- * Wide map strip showing live student and department counts from StudentContext.
+ * Wide map strip showing live student and department counts plus clickable star doodle.
  * Course concept: Context API consumption, conditional rendering, IntersectionObserver.
  */
 import { useMemo } from 'react';
 import { useStudents } from '../../context/StudentContext.jsx';
 import useReveal from '../../hooks/useReveal.js';
+import { StarBurst } from './Doodles.jsx';
 
 function HomeMapStrip() {
   const { students, isLoading } = useStudents();
@@ -25,12 +26,17 @@ function HomeMapStrip() {
       className={isVisible ? 'home-map-strip home-reveal home-revealed' : 'home-map-strip home-reveal'}
     >
       <div className="home-map-inner">
-        {!isLoading && students.length > 0 && (
-          <p className="home-map-count tabular-nums">
-            {students.length} students, {departmentCount} departments
-          </p>
-        )}
-        <p className="home-map-sub">Built for student profiles, skills, and project teams.</p>
+        <div className="home-map-top">
+          <div>
+            {!isLoading && students.length > 0 && (
+              <p className="home-map-count tabular-nums">
+                {students.length} students, {departmentCount} departments
+              </p>
+            )}
+            <p className="home-map-sub">Built for student profiles, skills, and project teams.</p>
+          </div>
+          <StarBurst />
+        </div>
       </div>
     </section>
   );

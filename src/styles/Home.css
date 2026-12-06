@@ -39,25 +39,15 @@
   max-width: 12ch;
 }
 
-.home-highlight-wrap {
-  position: relative;
-  display: inline-block;
-  color: var(--primary);
-}
-
-.home-hero-sub {
-  margin-top: var(--space-3);
-  max-width: 38ch;
-  color: var(--text-muted);
-  font-size: var(--text-lg);
-}
+.home-highlight-wrap { position: relative; display: inline-block; color: var(--primary); }
+.home-hero-sub { margin-top: var(--space-3); max-width: 38ch; color: var(--text-muted); font-size: var(--text-lg); }
 
 .home-hero-cta-row {
   margin-top: var(--space-5);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .home-cta-btn {
@@ -73,18 +63,9 @@
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.home-cta-btn:hover {
-  background-color: var(--primary-hover);
-  color: var(--text-on-primary);
-}
-
-.home-cta-arrow {
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-.home-cta-btn:hover .home-cta-arrow {
-  transform: translateX(4px);
-}
+.home-cta-btn:hover { background-color: var(--primary-hover); color: var(--text-on-primary); }
+.home-cta-arrow { transition: transform var(--duration-fast) var(--ease-out); }
+.home-cta-btn:hover .home-cta-arrow { transform: translateX(4px); }
 
 .home-hand-note {
   font-family: var(--font-hand);
@@ -100,11 +81,7 @@
   margin-bottom: var(--space-4);
 }
 
-.home-inside-scatter {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-}
+.home-inside-scatter { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
 
 .home-note-card {
   background-color: var(--surface);
@@ -118,7 +95,6 @@
 .tilt-b { transform: rotate(1.8deg); }
 .tilt-c { transform: rotate(-1.4deg); }
 .tilt-d { transform: rotate(2.2deg); }
-
 .home-note-title { font-size: var(--text-lg); margin-bottom: var(--space-1); }
 .home-note-desc { color: var(--text-muted); font-size: var(--text-sm); }
 
@@ -130,6 +106,7 @@
   background-color: var(--surface);
 }
 
+.home-map-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .home-map-count { font-family: var(--font-hand); font-size: clamp(1.9rem, 4vw, 2.7rem); color: var(--primary); }
 .home-map-sub { margin-top: var(--space-1); color: var(--text-muted); font-size: var(--text-sm); }
 
