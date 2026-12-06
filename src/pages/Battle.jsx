@@ -1,49 +1,31 @@
 /*
- * Battle Mode page comparing two students side by side and highlighting winners.
- * Course concept: Lifting state up, Flexbox, derived comparisons.
+ * Battle Mode page comparing two students side by side with weighted score.
+ * Course concept: Lifting state up, Flexbox comparison rows, derived calculations.
  */
 import { useState } from 'react';
-import { ArrowLeftRight, Check } from 'lucide-react';
+import { ArrowLeftRight } from 'lucide-react';
 import { useStudents } from '../context/StudentContext.jsx';
-import Select from '../components/Select.jsx';
+import { calculateScore } from '../utils/score.js';
+import BattleSelector from '../components/BattleSelector.jsx';
+import BattleBoard from '../components/BattleBoard.jsx';
 import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import '../styles/Battle.css';
-
-function BattleRow({ label, leftValue, rightValue }) {
-  const leftNum = Number(leftValue);
-  const rightNum = Number(rightValue);
-  const leftWins = leftNum > rightNum;
-  const rightWins = rightNum > leftNum;
-
-  return (
-    <div className="battle-row">
-      <div className={leftWins ? 'battle-cell battle-winner tabular-nums' : 'battle-cell tabular-nums'}>
-        <span>{leftValue}</span>
-        {leftWins && <Check size={14} aria-label="Higher" />}
-      </div>
-      <div className="battle-metric">{label}</div>
-      <div className={rightWins ? 'battle-cell battle-winner tabular-nums' : 'battle-cell tabular-nums'}>
-        <span>{rightValue}</span>
-        {rightWins && <Check size={14} aria-label="Higher" />}
-      </div>
-    </div>
-  );
-}
 
 function Battle() {
   const { students } = useStudents();
   const [leftId, setLeftId] = useState(students[0] ? String(students[0].id) : '');
   const [rightId, setRightId] = useState(students[1] ? String(students[1].id) : '');
+  const [leftRoll, setLeftRoll] = useState(students[0] ? students[0].rollNo : '');
+  const [rightRoll, setRightRoll] = useState(students[1] ? students[1].rollNo : '');
+  const [leftErr, setLeftErr] = useState('');
+  const [rightErr, setRightErr] = useState('');
 
   if (students.length < 2) {
     return (
       <section className="page-section">
         <h1>Battle Mode</h1>
-        <EmptyState
-          title="Need at least two students"
-          description="Add more students to compare them side by side."
-        />
+        <EmptyState title="Need two students" description="Add more students to compare." />
       </section>
     );
   }
@@ -51,90 +33,83 @@ function Battle() {
   const options = students.map((s) => ({ value: String(s.id), label: `${s.name} (${s.branch})` }));
   const leftStudent = students.find((s) => String(s.id) === leftId) || students[0];
   const rightStudent = students.find((s) => String(s.id) === rightId) || students[1];
+  const leftScore = calculateScore(leftStudent);
+  const rightScore = calculateScore(rightStudent);
+
+  function selectSide(side, nextId) {
+    const found = students.find((s) => String(s.id) === String(nextId));
+    if (side === 'left') {
+      setLeftId(nextId); setLeftRoll(found ? found.rollNo : ''); setLeftErr('');
+    } else {
+      setRightId(nextId); setRightRoll(found ? found.rollNo : ''); setRightErr('');
+    }
+  }
+
+  function searchRoll(side) {
+    const query = (side === 'left' ? leftRoll : rightRoll).trim().toLowerCase();
+    const match = students.find((s) => String(s.rollNo || '').toLowerCase() === query);
+    if (!match) {
+      if (side === 'left') setLeftErr('Not found'); else setRightErr('Not found');
+      return;
+    }
+    selectSide(side, String(match.id));
+  }
+
+  function handleSwap() {
+    setLeftId(String(rightStudent.id));
+    setRightId(String(leftStudent.id));
+    setLeftRoll(rightStudent.rollNo || '');
+    setRightRoll(leftStudent.rollNo || '');
+    setLeftErr('');
+    setRightErr('');
+  }
 
   const metrics = [
     { label: 'CGPA', left: leftStudent.cgpa, right: rightStudent.cgpa },
     { label: 'Skills', left: (leftStudent.skills || []).length, right: (rightStudent.skills || []).length },
     { label: 'Projects', left: leftStudent.projects || 0, right: rightStudent.projects || 0 },
-    { label: 'Semester', left: leftStudent.semester, right: rightStudent.semester },
+    { label: 'Internships', left: leftStudent.internships || 0, right: rightStudent.internships || 0 },
+    { label: 'Semesters', left: leftStudent.semester, right: rightStudent.semester },
   ];
-
-  let leftScore = 0;
-  let rightScore = 0;
-  for (let i = 0; i < metrics.length; i += 1) {
-    if (Number(metrics[i].left) > Number(metrics[i].right)) leftScore += 1;
-    else if (Number(metrics[i].right) > Number(metrics[i].left)) rightScore += 1;
-  }
-
-  function handleSwap() {
-    const prevLeft = String(leftStudent.id);
-    const prevRight = String(rightStudent.id);
-    setLeftId(prevRight);
-    setRightId(prevLeft);
-  }
-
-  const summaryText =
-    leftScore === rightScore
-      ? `Tied ${leftScore}–${rightScore}`
-      : leftScore > rightScore
-        ? `${leftStudent.name} leads ${leftScore}–${rightScore}`
-        : `${rightStudent.name} leads ${rightScore}–${leftScore}`;
 
   return (
     <section className="page-section">
       <header className="page-header">
         <div>
           <h1>Battle Mode</h1>
-          <p className="battle-subtitle">Side-by-side academic and project comparison</p>
+          <p className="battle-subtitle">Side-by-side student comparison</p>
         </div>
-        <span className="battle-score-pill tabular-nums">{summaryText}</span>
       </header>
 
       <div className="battle-selectors">
-        <div className="card battle-picker">
-          <Select
-            id="battle-left"
-            label="Student A"
-            value={String(leftStudent.id)}
-            onChange={(e) => setLeftId(e.target.value)}
-            options={options}
-          />
-          <div className="battle-picker-meta">
-            <span>{leftStudent.rollNo} · Sem {leftStudent.semester}</span>
-          </div>
-        </div>
-
+        <BattleSelector
+          id="battle-left" label="Student A" selectedId={String(leftStudent.id)} options={options}
+          rollInput={leftRoll} rollError={leftErr}
+          onSelectChange={(val) => selectSide('left', val)}
+          onRollInputChange={(val) => { setLeftRoll(val); if (leftErr) setLeftErr(''); }}
+          onRollSubmit={() => searchRoll('left')}
+        />
         <div className="battle-swap-wrap">
           <Button variant="secondary" size="small" onClick={handleSwap} ariaLabel="Swap students">
-            <ArrowLeftRight size={16} />
-            <span>Swap</span>
+            <ArrowLeftRight size={16} /><span>Swap</span>
           </Button>
         </div>
-
-        <div className="card battle-picker">
-          <Select
-            id="battle-right"
-            label="Student B"
-            value={String(rightStudent.id)}
-            onChange={(e) => setRightId(e.target.value)}
-            options={options}
-          />
-          <div className="battle-picker-meta">
-            <span>{rightStudent.rollNo} · Sem {rightStudent.semester}</span>
-          </div>
-        </div>
+        <BattleSelector
+          id="battle-right" label="Student B" selectedId={String(rightStudent.id)} options={options}
+          rollInput={rightRoll} rollError={rightErr}
+          onSelectChange={(val) => selectSide('right', val)}
+          onRollInputChange={(val) => { setRightRoll(val); if (rightErr) setRightErr(''); }}
+          onRollSubmit={() => searchRoll('right')}
+        />
       </div>
 
-      <div className="card battle-board">
-        <div className="battle-row battle-head">
-          <div className="battle-cell">{leftStudent.name}</div>
-          <div className="battle-metric">Metric</div>
-          <div className="battle-cell">{rightStudent.name}</div>
-        </div>
-        {metrics.map((m) => (
-          <BattleRow key={m.label} label={m.label} leftValue={m.left} rightValue={m.right} />
-        ))}
-      </div>
+      <BattleBoard
+        leftStudent={leftStudent}
+        rightStudent={rightStudent}
+        metrics={metrics}
+        leftScore={leftScore}
+        rightScore={rightScore}
+      />
     </section>
   );
 }
