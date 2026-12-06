@@ -44,6 +44,25 @@ export async function getAllStudents() {
   return data || [];
 }
 
+export async function getStudentById(id) {
+  if (!id) return null;
+  if (!isSupabaseConfigured) {
+    const local = readLocalStudents();
+    return local.find((item) => String(item.id) === String(id)) || null;
+  }
+
+  const { data, error } = await supabase
+    .from('students')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message || 'Failed to load student.');
+  }
+  return data || null;
+}
+
 export async function createStudent(studentData) {
   const payload = {
     ...studentData,

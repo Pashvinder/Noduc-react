@@ -1,10 +1,13 @@
 /*
- * Context provider managing student state through studentService with loading/error states.
- * Course concept: Context API, useEffect on mount, async/await error handling.
+ * Context provider managing student state with strict role-scoped loading.
+ * Course concept: Context API, role-scoped data fetching, async/await error handling.
  */
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useAuth } from './AuthContext.jsx';
+import { isSupabaseConfigured } from '../services/supabase.js';
 import {
   getAllStudents,
+  getStudentById,
   createStudent,
   updateStudentRecord,
   deleteStudentRecord,
@@ -13,14 +16,30 @@ import {
 const StudentContext = createContext(null);
 
 export function StudentProvider({ children }) {
+  const { role, profile, isLoading: authLoading } = useAuth();
   const [students, setStudents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
+  const studentId = profile ? profile.student_id : null;
 
   const reloadStudents = useCallback(async () => {
+    if (authLoading) return;
     setIsLoading(true);
     setErrorMessage('');
     try {
+      if (role === 'student') {
+        if (!studentId) {
+          setStudents([]);
+          return;
+        }
+        const own = await getStudentById(studentId);
+        setStudents(own ? [own] : []);
+        return;
+      }
+      if (!role && isSupabaseConfigured) {
+        setStudents([]);
+        return;
+      }
       const data = await getAllStudents();
       setStudents(data);
     } catch (error) {
@@ -28,7 +47,7 @@ export function StudentProvider({ children }) {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [authLoading, role, studentId]);
 
   useEffect(() => {
     reloadStudents();
@@ -47,6 +66,7 @@ export function StudentProvider({ children }) {
         String(student.id) === String(id) ? { ...student, ...updated } : student
       )
     );
+    return updated;
   }
 
   async function deleteStudent(id) {
