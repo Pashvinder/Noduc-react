@@ -1,10 +1,9 @@
 /*
- * UI tests for StudentRow rendering and role-based Admin button visibility.
- * Course concept: React Testing Library, MemoryRouter, conditional rendering.
+ * UI tests for StudentRow rendering, quick-view callback, and role-based Admin buttons.
+ * Course concept: React Testing Library, user interaction spy, conditional rendering.
  */
-import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import StudentRow from '../components/StudentRow.jsx';
 
@@ -24,22 +23,24 @@ const mockStudent = {
 
 function renderRow(props) {
   return render(
-    <MemoryRouter>
-      <table>
-        <tbody>
-          <StudentRow student={mockStudent} {...props} />
-        </tbody>
-      </table>
-    </MemoryRouter>
+    <table>
+      <tbody>
+        <StudentRow student={mockStudent} onView={() => {}} {...props} />
+      </tbody>
+    </table>
   );
 }
 
 describe('StudentRow', () => {
-  it('renders name and roll number, and hides edit/delete for viewer', () => {
-    renderRow({ isAdmin: false });
+  it('renders name and roll number, calls onView, and hides edit/delete for viewer', () => {
+    const onView = vi.fn();
+    renderRow({ isAdmin: false, onView });
     expect(screen.getByText('Aarav Sharma')).toBeInTheDocument();
     expect(screen.getByText('2510990101')).toBeInTheDocument();
-    expect(screen.getByLabelText('View profile')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('View profile'));
+    expect(onView).toHaveBeenCalledWith(mockStudent);
+
     expect(screen.queryByLabelText('Edit Aarav Sharma')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Delete Aarav Sharma')).not.toBeInTheDocument();
   });
