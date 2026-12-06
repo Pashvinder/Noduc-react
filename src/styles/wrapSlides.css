@@ -1,0 +1,141 @@
+/*
+ * Typography and core layout styles for Nodus Wrapped poster slides.
+ * Course concept: Responsive clamp() typography, CSS Grid/Flexbox, text truncation.
+ */
+.wrap-slide {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(10px, 2.2vh, 20px);
+}
+
+.wrap-slide-intro {
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+.wrap-kicker {
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+}
+
+.wrap-hero-num {
+  font-family: var(--font-heading);
+  font-size: clamp(3.4rem, 15vw, 5.8rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+}
+
+.wrap-headline {
+  font-family: var(--font-heading);
+  font-size: clamp(1.9rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--wrap-fg);
+}
+
+.wrap-hand {
+  font-family: var(--font-hand);
+  font-size: clamp(1.35rem, 4.5vw, 1.8rem);
+  line-height: 1.15;
+}
+
+.wrap-sub {
+  font-size: clamp(0.95rem, 2.6vw, 1.05rem);
+  line-height: 1.45;
+  opacity: 0.92;
+}
+
+.wrap-truncate {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wrap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--wrap-fg);
+  background-color: var(--wrap-soft);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.wrap-stamp-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  border: 3px solid var(--wrap-fg);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 6vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.wrap-intro-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.wrap-start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: 999px;
+  border: 2px solid var(--wrap-fg);
+  background-color: var(--wrap-fg);
+  color: var(--wrap-bg);
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.wrap-start-btn:hover { transform: translateY(-2px); }
+
+.wrap-stat-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.wrap-poster-box {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--wrap-border);
+  background-color: var(--wrap-soft);
+  min-width: 0;
+}
+
+.wrap-delta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}

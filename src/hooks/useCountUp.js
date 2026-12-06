@@ -15,7 +15,10 @@ function useCountUp(target, { durationMs = 1200, decimals = 0, start = true, del
   const numericTarget = Number(target) || 0;
   const [value, setValue] = useState(0);
   const pausedRef = useRef(isPaused);
-  pausedRef.current = isPaused;
+
+  useEffect(() => {
+    pausedRef.current = isPaused;
+  }, [isPaused]);
 
   useEffect(() => {
     if (reducedMotion || !start || typeof window === 'undefined' || !window.requestAnimationFrame) {

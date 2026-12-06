@@ -11,6 +11,7 @@ import { AUDIO_BPM } from '../../utils/wrapConfig.js';
 import WrapProgress from './WrapProgress.jsx';
 import WrapControls from './WrapControls.jsx';
 import '../../styles/wrap.css';
+import '../../styles/wrapSlides.css';
 
 function WrapStage({ slides = [], renderSlide, onExit, audio = {} }) {
   const frameRef = useRef(null);

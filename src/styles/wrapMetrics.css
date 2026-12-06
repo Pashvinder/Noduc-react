@@ -1,0 +1,84 @@
+/*
+ * Styles for Wrapped animated bars, attendance 75% marker, and SVG trend line draw.
+ * Course concept: GPU-friendly scaleX bar transforms, SVG stroke-dashoffset animation.
+ */
+.wrap-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.5vh, 12px);
+}
+
+.wrap-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wrap-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.wrap-bar-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--wrap-fg) 20%, transparent);
+  overflow: hidden;
+}
+
+.wrap-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--wrap-fg);
+  transform-origin: left center;
+  animation: wrapBarGrow 700ms var(--ease-out) both;
+}
+
+.wrap-att-track-wrap { position: relative; padding-top: 20px; }
+
+.wrap-att-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--wrap-fg);
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+
+.wrap-att-marker-label {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wrap-trend-svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+.wrap-trend-path {
+  fill: none;
+  stroke: var(--wrap-fg);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--line-len, 600);
+  stroke-dashoffset: 0;
+  animation: wrapLineDraw 1100ms var(--ease-out) both;
+}
+
+.wrap-paused .wrap-bar-fill,
+.wrap-paused .wrap-trend-path { animation-play-state: paused; }
+
+@keyframes wrapBarGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes wrapLineDraw { from { stroke-dashoffset: var(--line-len, 600); } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap-bar-fill, .wrap-trend-path { animation: none; }
+}
