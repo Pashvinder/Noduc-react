@@ -26,6 +26,14 @@
   margin-bottom: var(--space-5);
 }
 
+.login-brand-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--primary);
+}
+
 .login-title {
   font-size: 1.75rem;
   color: var(--primary);
@@ -34,13 +42,19 @@
 .login-subtitle {
   margin-top: var(--space-1);
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.login-role-note {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 .login-submit {

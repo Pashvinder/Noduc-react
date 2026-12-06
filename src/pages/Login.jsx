@@ -28,13 +28,20 @@ function Login() {
     }
   }, [role, navigate]);
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    if (!username.trim()) {
-      setErrorMessage('Please enter your name to continue.');
-      return;
+  function validateName(value) {
+    if (!value.trim()) {
+      setErrorMessage('Enter your name to sign in.');
+      return false;
     }
     setErrorMessage('');
+    return true;
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!validateName(username)) {
+      return;
+    }
     login(selectedRole, username.trim());
     navigate('/', { replace: true });
   }
@@ -43,7 +50,22 @@ function Login() {
     <main className="login-page">
       <section className="login-card">
         <header className="login-header">
-          <h1 className="login-title">Nodus</h1>
+          <div className="login-brand-row">
+            <svg
+              className="login-logo-mark"
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="6" cy="12" r="3" fill="currentColor" />
+              <circle cx="18" cy="6" r="3" fill="currentColor" />
+              <circle cx="18" cy="18" r="3" fill="currentColor" />
+              <path d="M8.7 10.7L15.3 7.3M8.7 13.3L15.3 16.7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <h1 className="login-title">Nodus</h1>
+          </div>
           <p className="login-subtitle">Student Profile Management System</p>
         </header>
 
@@ -52,7 +74,11 @@ function Login() {
             id="login-username"
             label="Your Name"
             value={username}
-            onChange={(event) => setUsername(event.target.value)}
+            onChange={(event) => {
+              setUsername(event.target.value);
+              if (errorMessage && event.target.value.trim()) setErrorMessage('');
+            }}
+            onBlur={() => validateName(username)}
             placeholder="e.g. Pashvinder"
             error={errorMessage}
             required
@@ -66,6 +92,12 @@ function Login() {
             options={ROLE_OPTIONS}
             required
           />
+
+          <p className="login-role-note">
+            {selectedRole === 'admin'
+              ? 'Admin can add, edit, import CSV, and delete student records.'
+              : 'Viewer can browse profiles, Battle Mode, Career Predictor, and Teammate Finder.'}
+          </p>
 
           <Button type="submit" variant="primary" className="login-submit">
             Sign In
