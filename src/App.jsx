@@ -23,7 +23,7 @@ import Profile from './pages/Profile.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 const Battle = lazy(() => import('./pages/Battle.jsx'));
-const Wrapped = lazy(() => import('./pages/Wrapped.jsx'));
+const Wrap = lazy(() => import('./pages/Wrap.jsx'));
 const Career = lazy(() => import('./pages/Career.jsx'));
 const Teammates = lazy(() => import('./pages/Teammates.jsx'));
 const AdminUsers = lazy(() => import('./pages/AdminUsers.jsx'));
@@ -55,10 +55,11 @@ function App() {
                       <Route path="/students" element={<Students />} />
                       <Route path="/students/:id" element={<Profile />} />
                       <Route path="/battle" element={<Battle />} />
-                      <Route path="/wrapped/:id" element={<Wrapped />} />
                       <Route path="/career" element={<Career />} />
                       <Route path="/teammates" element={<Teammates />} />
                     </Route>
+                    <Route path="/wrapped/:id" element={<Wrap />} />
+                    <Route path="/wrapped/:id/:sem" element={<Wrap />} />
                   </Route>
 
                   <Route element={<RoleRoute roles={['admin']} />}>
@@ -75,6 +76,8 @@ function App() {
                       <Route path="/me/career" element={<StudentCareer />} />
                       <Route path="/me/profile" element={<StudentProfileEdit />} />
                     </Route>
+                    <Route path="/me/wrapped/all" element={<Wrap modeOverride="journey" />} />
+                    <Route path="/me/wrapped/:sem" element={<Wrap />} />
                   </Route>
 
                   <Route path="*" element={<NotFound />} />

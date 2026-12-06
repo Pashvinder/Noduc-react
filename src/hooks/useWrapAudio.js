@@ -86,30 +86,20 @@ function useWrapAudio() {
       audio.pause();
       audio.src = '';
       audioRef.current = null;
-      if (fallbackRef.current) {
-        fallbackRef.current.stop();
-        fallbackRef.current = null;
-      }
+      if (fallbackRef.current) fallbackRef.current.stop();
+      fallbackRef.current = null;
     };
   }, [clearFade, startFallback]);
 
   const startMusic = useCallback(() => {
     startedRef.current = true;
     const target = mutedRef.current ? 0 : MUSIC_VOLUME;
-    if (failedRef.current || !audioRef.current) {
-      startFallback();
-      return;
-    }
+    if (failedRef.current || !audioRef.current) { startFallback(); return; }
     try {
-      const playPromise = audioRef.current.play();
-      if (playPromise && typeof playPromise.then === 'function') {
-        playPromise.then(() => fadeTo(0, target, 1500)).catch(() => startFallback());
-      } else {
-        fadeTo(0, target, 1500);
-      }
-    } catch {
-      startFallback();
-    }
+      const p = audioRef.current.play();
+      if (p && typeof p.then === 'function') p.then(() => fadeTo(0, target, 1500)).catch(() => startFallback());
+      else fadeTo(0, target, 1500);
+    } catch { startFallback(); }
   }, [fadeTo, startFallback]);
 
   const stopMusic = useCallback(() => {
