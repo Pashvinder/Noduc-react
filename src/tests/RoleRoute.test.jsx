@@ -96,4 +96,24 @@ describe('RoleRoute', () => {
     );
     expect(await screen.findByText('Dashboard Home')).toBeInTheDocument();
   });
+
+  it('blocks student from another student wrapped URL and redirects to /me', async () => {
+    await ensureDemoUsers();
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: 'demo-student-1' }));
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/wrapped/2/1']}>
+          <Routes>
+            <Route path="/me" element={<div>Student Home</div>} />
+            <Route element={<RoleRoute roles={['admin', 'viewer']} />}>
+              <Route path="/wrapped/:id/:sem" element={<div>Other Wrapped</div>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    );
+    expect(await screen.findByText('Student Home')).toBeInTheDocument();
+    expect(screen.queryByText('Other Wrapped')).not.toBeInTheDocument();
+  });
 });
