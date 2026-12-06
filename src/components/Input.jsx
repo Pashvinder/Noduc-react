@@ -15,6 +15,7 @@ function Input({
   helperText = '',
   error = '',
   required = false,
+  disabled = false,
   min,
   max,
   step,
@@ -37,6 +38,7 @@ function Input({
         onBlur={onBlur}
         placeholder={placeholder}
         required={required}
+        disabled={disabled}
         min={min}
         max={max}
         step={step}

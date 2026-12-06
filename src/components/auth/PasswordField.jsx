@@ -17,6 +17,7 @@ function PasswordField({
   fullName = '',
   placeholder = 'Password',
   required = true,
+  disabled = false,
   showRules = true,
   showConfirm = false,
   confirmId = 'confirm-password',
@@ -50,6 +51,7 @@ function PasswordField({
             onChange={(event) => onChange(event.target.value)}
             placeholder={placeholder}
             required={required}
+            disabled={disabled}
             autoComplete={showRules ? 'new-password' : 'current-password'}
             className="input-field pwd-input"
           />

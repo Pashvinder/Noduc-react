@@ -1,6 +1,6 @@
 /*
- * Styles for Login page centered card layout.
- * Course concept: Flexbox centering, CSS custom properties.
+ * Styles for Login, Signup, ForgotPassword, and ResetPassword pages.
+ * Course concept: Flexbox centering, CSS custom properties, accessible status banners.
  */
 .login-page {
   min-height: 100vh;
@@ -13,7 +13,7 @@
 
 .login-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -52,13 +52,70 @@
   gap: var(--space-4);
 }
 
-.login-role-note {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  line-height: 1.4;
-}
-
 .login-submit {
   width: 100%;
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.login-alert {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.login-alert-error {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.login-alert-info {
+  background-color: var(--accent-soft);
+  color: var(--primary);
+  border: 1px solid var(--border-strong);
+}
+
+.login-type-fieldset {
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.login-type-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+.login-type-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-type-option-active {
+  border-color: var(--primary);
+  background-color: var(--accent-soft);
+  color: var(--primary);
 }
