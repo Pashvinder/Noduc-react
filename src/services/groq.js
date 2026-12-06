@@ -76,3 +76,14 @@ Return JSON: { "matches": [{ "id": "...", "name": "...", "reason": "..." }] }`;
 
   return askGroqJson(prompt);
 }
+
+export async function getStudyTips({ semester, weakSubjects = [], lowAttendance = [] }) {
+  const weakList = weakSubjects.map((s) => `${s.name} (${s.total ?? 'pending'}/100)`).join(', ');
+  const attList = lowAttendance.map((s) => `${s.name} (${s.attendance}%)`).join(', ');
+  const prompt = `Give 3 short practical study tips for a semester ${semester} student.
+Weak subjects: ${weakList || 'None'}.
+Low attendance (<75%): ${attList || 'None'}.
+Return JSON: { "tips": ["...", "...", "..."] }`;
+
+  return askGroqJson(prompt);
+}
