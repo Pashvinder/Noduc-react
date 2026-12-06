@@ -10,7 +10,9 @@ function Input({
   type = 'text',
   value,
   onChange,
+  onBlur,
   placeholder = '',
+  helperText = '',
   error = '',
   required = false,
   min,
@@ -32,15 +34,22 @@ function Input({
         type={type}
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
         placeholder={placeholder}
         required={required}
         min={min}
         max={max}
         step={step}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : helperText ? `${id}-help` : undefined}
         className={error ? 'input-field input-field-error' : 'input-field'}
       />
-      {error && <span className="input-error-text">{error}</span>}
+      {helperText && !error && (
+        <span id={`${id}-help`} className="input-helper-text">{helperText}</span>
+      )}
+      {error && (
+        <span id={`${id}-error`} className="input-error-text" role="alert">{error}</span>
+      )}
     </div>
   );
 }

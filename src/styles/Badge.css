@@ -22,6 +22,6 @@
 }
 
 .badge-warning {
-  background-color: var(--surface-2);
+  background-color: var(--warning-soft);
   color: var(--warning);
 }

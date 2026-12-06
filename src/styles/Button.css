@@ -10,8 +10,18 @@
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform 80ms var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn:disabled {
@@ -20,11 +30,13 @@
 }
 
 .btn-small {
+  min-height: 36px;
   padding: var(--space-1) var(--space-3);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .btn-medium {
+  min-height: 44px;
   padding: var(--space-2) var(--space-4);
   font-size: 0.95rem;
 }
@@ -46,22 +58,32 @@
 
 .btn-secondary:hover:not(:disabled) {
   background-color: var(--surface-2);
+  border-color: var(--border-strong);
 }
 
 .btn-danger {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
   background-color: var(--danger);
   color: var(--text-on-primary);
 }
 
-.btn-danger:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
 .btn-ghost {
   background-color: transparent;
-  color: var(--text);
+  color: var(--text-muted);
 }
 
 .btn-ghost:hover:not(:disabled) {
   background-color: var(--surface-2);
+  color: var(--text);
+}
+
+@media (max-width: 767px) {
+  .btn-small {
+    min-height: 44px;
+  }
 }

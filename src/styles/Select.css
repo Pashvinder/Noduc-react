@@ -20,15 +20,18 @@
 
 .select-field {
   width: 100%;
+  min-height: 44px;
   padding: var(--space-2) var(--space-3);
   background-color: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .select-field:focus {
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
   outline: none;
 }
 

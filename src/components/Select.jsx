@@ -9,6 +9,7 @@ function Select({
   label,
   value,
   onChange,
+  onBlur,
   options,
   placeholder = '',
   error = '',
@@ -26,6 +27,7 @@ function Select({
         id={id}
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
         required={required}
         aria-invalid={Boolean(error)}
         className={error ? 'select-field select-field-error' : 'select-field'}
@@ -37,7 +39,7 @@ function Select({
           </option>
         ))}
       </select>
-      {error && <span className="select-error-text">{error}</span>}
+      {error && <span className="select-error-text" role="alert">{error}</span>}
     </div>
   );
 }
