@@ -4,7 +4,7 @@
  */
 import StudentRow from './StudentRow.jsx';
 
-function StudentsTable({ students, isAdmin, onView, onEdit, onDelete }) {
+function StudentsTable({ students, canEdit, onView, onEdit, onDelete }) {
   return (
     <div className="card students-table-wrap">
       <table className="students-table">
@@ -16,8 +16,8 @@ function StudentsTable({ students, isAdmin, onView, onEdit, onDelete }) {
             <th scope="col">Department</th>
             <th scope="col" className="col-num">Sem</th>
             <th scope="col" className="col-action">View</th>
-            {isAdmin && <th scope="col" className="col-action">Edit</th>}
-            {isAdmin && <th scope="col" className="col-action">Delete</th>}
+            {canEdit && <th scope="col" className="col-action">Edit</th>}
+            {canEdit && <th scope="col" className="col-action">Delete</th>}
           </tr>
         </thead>
         <tbody>
@@ -25,7 +25,7 @@ function StudentsTable({ students, isAdmin, onView, onEdit, onDelete }) {
             <StudentRow
               key={student.id}
               student={student}
-              isAdmin={isAdmin}
+              canEdit={canEdit}
               onView={onView}
               onEdit={onEdit}
               onDelete={onDelete}

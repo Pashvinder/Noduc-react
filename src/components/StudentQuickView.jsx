@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Sparkles, ArrowUpRight } from 'lucide-react';
+import { X, Play, ArrowUpRight } from 'lucide-react';
 import { calculateScore } from '../utils/score.js';
 import { calculateBadges } from '../utils/badges.js';
 import Avatar from './Avatar.jsx';
@@ -101,7 +101,7 @@ function StudentQuickView({ student, onClose }) {
 
         <div className="quick-view-actions">
           <Link to={`/wrapped/${student.id}`} state={{ from: '/students' }} className="quick-view-link" onClick={onClose}>
-            <Sparkles size={14} /><span>Wrapped</span>
+            <Play size={14} /><span>Wrapped</span>
           </Link>
           <Link to={`/students/${student.id}`} className="quick-view-link quick-view-link-primary" onClick={onClose}>
             <span>Full Profile</span><ArrowUpRight size={14} />

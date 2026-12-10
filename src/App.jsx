@@ -27,6 +27,7 @@ const Wrap = lazy(() => import('./pages/Wrap.jsx'));
 const Career = lazy(() => import('./pages/Career.jsx'));
 const Teammates = lazy(() => import('./pages/Teammates.jsx'));
 const AdminUsers = lazy(() => import('./pages/AdminUsers.jsx'));
+const AccountSettings = lazy(() => import('./pages/AccountSettings.jsx'));
 const StudentOverview = lazy(() => import('./pages/StudentOverview.jsx'));
 const StudentSemester = lazy(() => import('./pages/StudentSemester.jsx'));
 const StudentReports = lazy(() => import('./pages/StudentReports.jsx'));
@@ -65,6 +66,12 @@ function App() {
                   <Route element={<RoleRoute roles={['admin']} />}>
                     <Route element={<AppLayout />}>
                       <Route path="/admin/users" element={<AdminUsers />} />
+                    </Route>
+                  </Route>
+
+                  <Route element={<RoleRoute roles={['admin', 'viewer', 'student']} />}>
+                    <Route element={<AppLayout />}>
+                      <Route path="/account" element={<AccountSettings />} />
                     </Route>
                   </Route>
 

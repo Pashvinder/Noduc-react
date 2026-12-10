@@ -28,10 +28,11 @@ const STAFF_LINKS = [
 ];
 
 const ADMIN_EXTRA = { to: '/admin/users', label: 'Users', icon: ShieldCheck };
+const STAFF_PROFILE_LINK = { to: '/account', label: 'My Profile', icon: User };
 
 export function getDrawerLinks(role) {
   if (role === 'admin') {
-    return [...STAFF_LINKS, ADMIN_EXTRA];
+    return [...STAFF_LINKS, ADMIN_EXTRA, STAFF_PROFILE_LINK];
   }
   if (role === 'student') {
     return [
@@ -41,7 +42,7 @@ export function getDrawerLinks(role) {
       { to: '/me/profile', label: 'Profile', icon: User },
     ];
   }
-  return STAFF_LINKS;
+  return [...STAFF_LINKS, STAFF_PROFILE_LINK];
 }
 
 export function getHomeNavLinks(role) {

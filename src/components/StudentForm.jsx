@@ -13,6 +13,7 @@ import Button from './Button.jsx';
 import '../styles/StudentForm.css';
 
 const BRANCH_OPTIONS = [
+  { value: 'Pending', label: 'Pending' },
   { value: 'CSE', label: 'CSE' },
   { value: 'CSE-AIML', label: 'CSE-AIML' },
   { value: 'ECE', label: 'ECE' },

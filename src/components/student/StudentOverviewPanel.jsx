@@ -3,7 +3,6 @@
  * Course concept: Component composition, SVG chart props, role-reusable read-only view.
  */
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { Award, TrendingUp, BookOpen, Percent, AlertCircle, Zap } from 'lucide-react';
 import {
   calculateSgpa,
@@ -128,7 +127,6 @@ function StudentOverviewPanel({ student, records = [], classStats = null, isSelf
         <section className="card portal-panel">
           <div className="panel-header">
             <h2>Skills</h2>
-            {isSelf && <Link to="/me/profile" className="panel-link">Edit in Profile</Link>}
           </div>
           {!student.skills || student.skills.length === 0 ? (
             <EmptyState title="No skills yet" description="Update your skills in Profile." />

@@ -5,7 +5,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { supabase, isSupabaseConfigured } from '../services/supabase.js';
 import { SESSION_KEY } from '../services/localAuthSeed.js';
-import { fetchSupabaseProfile, clearNodusStorageKeys } from '../services/profileService.js';
+import { fetchSupabaseProfile, clearNodusStorageKeys, updateOwnAvatar } from '../services/profileService.js';
 import {
   getInitialSession,
   signUpAccount,
@@ -72,8 +72,25 @@ export function AuthProvider({ children }) {
     return () => { mounted = false; subscription.unsubscribe(); };
   }, []);
 
-  const signUp = useCallback(async (email, password, fullName, accountType, rollNo = '', studentDetails = null) => {
-    const res = await signUpAccount({ email, password, fullName, accountType, rollNo, studentDetails });
+  const signUp = useCallback(async (
+    email,
+    password,
+    fullName,
+    accountType,
+    rollNo = '',
+    studentDetails = null,
+    avatarOptions = {}
+  ) => {
+    const res = await signUpAccount({
+      email,
+      password,
+      fullName,
+      accountType,
+      rollNo,
+      studentDetails,
+      avatarFile: avatarOptions ? avatarOptions.avatarFile : null,
+      avatarPreview: avatarOptions ? avatarOptions.avatarPreview : '',
+    });
     if (!res.needsConfirmation) {
       setUser(res.user);
       setProfile(res.profile);
@@ -105,6 +122,13 @@ export function AuthProvider({ children }) {
     return session ? session.profile : null;
   }, []);
 
+  const updateMyAvatar = useCallback(async (avatarUrl) => {
+    if (!user) throw new Error('Not signed in');
+    const updated = await updateOwnAvatar(user.id, avatarUrl);
+    setProfile(updated);
+    return updated;
+  }, [user]);
+
   const claimStudent = useCallback(async (rollNo) => {
     if (!user) return null;
     const claimedId = await claimStudentForUser(user.id, rollNo);
@@ -118,7 +142,7 @@ export function AuthProvider({ children }) {
       userId: user.id,
       fullName: (profile && profile.full_name) || user.email,
       email: user.email,
-      details,
+      details: { ...(details || {}), photo: (profile && profile.avatar_url) || '' },
     });
     if (createdId) await refreshProfile();
     return createdId;
@@ -128,8 +152,11 @@ export function AuthProvider({ children }) {
   const userName = profile ? profile.full_name || (user && user.email) || '' : '';
   const value = {
     user, profile, isLoading, role, userName,
-    isAdmin: role === 'admin', isStudent: role === 'student', isViewer: role === 'viewer',
-    signUp, signIn, signOut, sendResetEmail, updatePassword, refreshProfile, claimStudent, completeStudentProfile,
+    isAdmin: role === 'admin',
+    isStudent: role === 'student',
+    isViewer: role === 'viewer',
+    canManage: role === 'admin' || role === 'viewer',
+    signUp, signIn, signOut, sendResetEmail, updatePassword, refreshProfile, updateMyAvatar, claimStudent, completeStudentProfile,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

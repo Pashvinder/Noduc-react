@@ -50,6 +50,11 @@
 }
 
 @media (min-width: 768px) {
-  .sem-editor-top { grid-template-columns: repeat(3, auto) 1fr; }
+  .sem-editor-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
   .sem-editor-row { grid-template-columns: 1fr 2fr 0.7fr 0.8fr 0.8fr 0.8fr auto; }
 }

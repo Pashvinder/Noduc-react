@@ -7,6 +7,7 @@ import '../styles/FilterBar.css';
 
 const BRANCH_OPTIONS = [
   { value: 'ALL', label: 'All Branches' },
+  { value: 'Pending', label: 'Pending' },
   { value: 'CSE', label: 'CSE' },
   { value: 'CSE-AIML', label: 'CSE-AIML' },
   { value: 'ECE', label: 'ECE' },

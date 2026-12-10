@@ -1,49 +1,38 @@
 /*
- * Automatically links or creates a student profile and starter semester records on signup.
+ * Links a student signup to an existing record by Roll No + email, or creates a pending record
+ * without self-entered marks/CGPA (Admin and User control academic credentials and marks).
  * Course concept: Onboarding workflow, Supabase SECURITY DEFINER RPC, localStorage sync.
  */
 import { supabase, isSupabaseConfigured } from './supabase.js';
 import sampleStudents from '../utils/sampleStudents.js';
-import sampleSemesters from '../utils/sampleSemesters.js';
-import { parseSkillsText } from '../utils/skillsText.js';
-import { buildStarterSemesters } from '../utils/starterSemesters.js';
 import { ensureDemoUsers, writeLocalUsers } from './localAuthSeed.js';
+import { updateStudentRecord } from './studentService.js';
 
 const STUDENTS_KEY = 'nodus_students';
-const SEMESTERS_KEY = 'nodus_db_semesters';
 
-function readJson(key, fallback) {
+function readStudentsLocal() {
   try {
-    const raw = window.localStorage.getItem(key);
+    const raw = window.localStorage.getItem(STUDENTS_KEY);
     if (raw) return JSON.parse(raw);
-    window.localStorage.setItem(key, JSON.stringify(fallback));
-    return fallback;
+    window.localStorage.setItem(STUDENTS_KEY, JSON.stringify(sampleStudents));
+    return sampleStudents;
   } catch {
-    return fallback;
+    return sampleStudents;
   }
 }
 
-function writeJson(key, value) {
+function writeStudentsLocal(value) {
   try {
-    window.localStorage.setItem(key, JSON.stringify(value));
+    window.localStorage.setItem(STUDENTS_KEY, JSON.stringify(value));
   } catch {
     // Ignore storage quota errors.
   }
 }
 
 export function normalizeStudentDetails(details = {}) {
-  const skills = Array.isArray(details.skills)
-    ? details.skills
-    : parseSkillsText(details.skillsText || '');
   return {
     rollNo: String(details.rollNo || '').trim(),
-    branch: String(details.branch || 'CSE').trim() || 'CSE',
-    semester: Math.max(1, Math.min(8, parseInt(details.semester, 10) || 1)),
-    cgpa: Math.max(0, Math.min(10, Number(details.cgpa) || 0)),
-    attendance: Math.max(0, Math.min(100, Number(details.attendance) || 85)),
-    projects: Math.max(0, parseInt(details.projects, 10) || 0),
-    internships: Math.max(0, parseInt(details.internships, 10) || 0),
-    skills,
+    photo: String(details.photo || '').trim(),
   };
 }
 
@@ -52,7 +41,7 @@ export async function onboardStudentLocal({ userId, fullName, email, details }) 
   if (!clean.rollNo) return null;
 
   const users = await ensureDemoUsers();
-  const students = readJson(STUDENTS_KEY, sampleStudents);
+  const students = readStudentsLocal();
   const existing = students.find(
     (s) => String(s.rollNo || '').trim().toLowerCase() === clean.rollNo.toLowerCase()
   );
@@ -63,7 +52,16 @@ export async function onboardStudentLocal({ userId, fullName, email, details }) 
     if (!emailMatches || taken) {
       throw new Error('Roll number already registered to another student');
     }
-    writeLocalUsers(users.map((u) => (u.id === userId ? { ...u, student_id: String(existing.id), pendingStudent: null } : u)));
+    if (clean.photo && !existing.photo) {
+      writeStudentsLocal(
+        students.map((s) => (String(s.id) === String(existing.id) ? { ...s, photo: clean.photo } : s))
+      );
+    }
+    writeLocalUsers(users.map((u) => (
+      u.id === userId
+        ? { ...u, student_id: String(existing.id), avatar_url: clean.photo || u.avatar_url || '', pendingStudent: null }
+        : u
+    )));
     return String(existing.id);
   }
 
@@ -73,27 +71,23 @@ export async function onboardStudentLocal({ userId, fullName, email, details }) 
     name: String(fullName || '').trim() || email,
     rollNo: clean.rollNo,
     email: String(email || '').trim().toLowerCase(),
-    branch: clean.branch,
-    semester: clean.semester,
-    cgpa: clean.cgpa,
-    photo: '',
-    projects: clean.projects,
-    internships: clean.internships,
-    skills: clean.skills,
-    timeline: [{ date: new Date().toISOString().slice(0, 10), title: 'Joined Nodus', description: `${clean.branch} - Semester ${clean.semester}` }],
+    branch: 'Pending',
+    semester: 1,
+    cgpa: 0,
+    photo: clean.photo,
+    projects: 0,
+    internships: 0,
+    skills: [],
+    timeline: [],
     createdAt: new Date().toISOString(),
   };
 
-  writeJson(STUDENTS_KEY, [createdStudent, ...students]);
-  const existingSemesters = readJson(SEMESTERS_KEY, sampleSemesters);
-  const starter = buildStarterSemesters({
-    studentId: newId,
-    semester: clean.semester,
-    cgpa: clean.cgpa,
-    attendance: clean.attendance,
-  });
-  writeJson(SEMESTERS_KEY, [...existingSemesters, ...starter]);
-  writeLocalUsers(users.map((u) => (u.id === userId ? { ...u, student_id: newId, pendingStudent: null } : u)));
+  writeStudentsLocal([createdStudent, ...students]);
+  writeLocalUsers(users.map((u) => (
+    u.id === userId
+      ? { ...u, student_id: newId, avatar_url: clean.photo || u.avatar_url || '', pendingStudent: null }
+      : u
+  )));
   return newId;
 }
 
@@ -103,23 +97,25 @@ export async function onboardStudentAccount({ userId, fullName, email, details }
   }
   const clean = normalizeStudentDetails(details);
   if (!clean.rollNo) return null;
-  const initialRecords = buildStarterSemesters({
-    semester: clean.semester,
-    cgpa: clean.cgpa,
-    attendance: clean.attendance,
-  }).map((r) => ({ semester: r.semester, sgpa: r.sgpa, attendance: r.attendance, subjects: r.subjects }));
 
   const { data, error } = await supabase.rpc('claim_or_create_student', {
     roll: clean.rollNo,
     p_name: String(fullName || '').trim(),
-    p_branch: clean.branch,
-    p_semester: clean.semester,
-    p_cgpa: clean.cgpa,
-    p_projects: clean.projects,
-    p_internships: clean.internships,
-    p_skills: clean.skills,
-    p_initial_records: initialRecords,
+    p_branch: 'Pending',
+    p_semester: 1,
+    p_cgpa: 0,
+    p_projects: 0,
+    p_internships: 0,
+    p_skills: [],
+    p_initial_records: [],
   });
   if (error) throw new Error(error.message || 'Could not create student profile.');
+  if (data && clean.photo) {
+    try {
+      await updateStudentRecord(data, { photo: clean.photo });
+    } catch {
+      // Non-fatal if student row already has a photo or policy restricts update.
+    }
+  }
   return data || null;
 }

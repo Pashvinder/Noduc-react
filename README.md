@@ -29,13 +29,13 @@ React SPA built for Front End Engineering-II (25CSE0203) using Vite, React Route
 - Client-side role checks hide UI. **RLS in Supabase enforces access.**
 - Passwords are never stored by the app. Supabase hashes them. Fallback mode is demo only.
 - Anon key is public by design; the service role key is never used in the frontend.
-- Groq key is visible in the browser (coursework only); real fix is a server proxy.
+- Groq API key is stored strictly on the server (`GROQ_API_KEY`) and called through `/api/groq` (Vercel Serverless Function + Vite dev/preview middleware), never bundled into browser JS.
 - Reset and confirmation emails depend on Supabase email settings.
 
 ## Setup & Supabase Migration
 
 1. Install dependencies: `npm install`
-2. Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_GROQ_KEY` (optional for local demo fallback).
+2. Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `GROQ_API_KEY` (server-side only, optional for local demo fallback).
 3. Run `supabase-setup.sql` in the Supabase SQL Editor to create `students`, `profiles`, `semester_records`, `claim_student`, `class_stats`, `subject_averages`, RLS policies, and update triggers.
 4. In Supabase Auth settings, enable Email provider and add `/reset-password` to Redirect URLs.
 5. Create an Admin account directly on `/signup` (selecting **Admin**) or promote an existing user in SQL / `/admin/users`:
@@ -47,6 +47,6 @@ React SPA built for Front End Engineering-II (25CSE0203) using Vite, React Route
 ## Wrapped Music
 
 - **Track location:** Save a royalty-free, loopable MP3 track (60–120 seconds, under 3 MB) as `public/audio/wrap-theme.mp3`.
-- **Configuration (`src/utils/wrapConfig.js`):** Update `AUDIO_FILE`, `AUDIO_TITLE`, `AUDIO_ARTIST`, `AUDIO_LICENSE`, `AUDIO_BPM`, and `MUSIC_VOLUME` in `src/utils/wrapConfig.js` to match your track; the outro slide credit line reads these constants directly (`Dance Playful Night` by `AleXZavesa`, `Pixabay Content License`, `100 BPM`).
+- **Configuration (`src/utils/wrapConfig.js`):** Update `AUDIO_FILE`, `AUDIO_TITLE`, `AUDIO_ARTIST`, `AUDIO_LICENSE`, `AUDIO_BPM`, and `MUSIC_VOLUME` in `src/utils/wrapConfig.js` to match your track; the outro slide credit line reads these constants directly (`Bandeya Rey Bandeya` by `Arijit Singh & Asees Kaur`, `Custom Track`, `124 BPM`).
 - **License note:** Always use a royalty-free track whose license permits public web playback (such as Pixabay Content License, YouTube Audio Library, or Free Music Archive) and avoid copyrighted commercial tracks.
 - **Automatic fallback synth:** If `public/audio/wrap-theme.mp3` is missing or audio playback fails, `src/services/fallbackMusic.js` seamlessly plays a generative Web Audio API chord and beat loop at `AUDIO_BPM`.

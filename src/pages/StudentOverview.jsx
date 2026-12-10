@@ -9,6 +9,7 @@ import Loader from '../components/Loader.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import StudentPortalHeader from '../components/student/StudentPortalHeader.jsx';
 import StudentOverviewPanel from '../components/student/StudentOverviewPanel.jsx';
+import ProfilePhotoPrompt from '../components/ProfilePhotoPrompt.jsx';
 import { UnlinkedStudentNotice } from '../components/student/AlertsStrip.jsx';
 
 function StudentOverview() {
@@ -55,6 +56,7 @@ function StudentOverview() {
 
   return (
     <section className="page-section">
+      <ProfilePhotoPrompt />
       <StudentPortalHeader student={student} activeTab="overview" />
       <StudentOverviewPanel student={student} records={records} classStats={classStats} isSelf />
     </section>

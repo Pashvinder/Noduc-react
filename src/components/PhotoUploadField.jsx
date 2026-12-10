@@ -1,12 +1,24 @@
 /*
  * Photo upload field with circular Avatar preview, file validation, and remove option.
- * Course concept: File inputs, async upload handling, controlled state callback.
+ * Course concept: File inputs, async upload or deferred preview, controlled state callback.
  */
 import { useState, useRef } from 'react';
-import { uploadPhoto, validatePhotoFile } from '../services/photoService.js';
+import { createPhotoPreviewDataUrl, uploadPhoto, validatePhotoFile } from '../services/photoService.js';
 import Avatar from './Avatar.jsx';
+import '../styles/PhotoUploadField.css';
 
-function PhotoUploadField({ photo, name, onChange, disabled = false }) {
+function PhotoUploadField({
+  photo,
+  name,
+  onChange,
+  disabled = false,
+  label = 'Photo',
+  required = false,
+  helperText = '',
+  deferUpload = false,
+  onFileSelect = null,
+  inputId = 'sf-photo',
+}) {
   const [errorText, setErrorText] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const fileRef = useRef(null);
@@ -27,8 +39,11 @@ function PhotoUploadField({ photo, name, onChange, disabled = false }) {
     setErrorText('');
     setIsUploading(true);
     try {
-      const url = await uploadPhoto(file);
+      const url = deferUpload
+        ? await createPhotoPreviewDataUrl(file)
+        : await uploadPhoto(file);
       onChange(url);
+      if (onFileSelect) onFileSelect(file);
     } catch (error) {
       setErrorText(error.message || 'Upload failed.');
     } finally {
@@ -40,6 +55,7 @@ function PhotoUploadField({ photo, name, onChange, disabled = false }) {
   function handleRemove() {
     setErrorText('');
     onChange('');
+    if (onFileSelect) onFileSelect(null);
     if (fileRef.current) {
       fileRef.current.value = '';
     }
@@ -47,18 +63,22 @@ function PhotoUploadField({ photo, name, onChange, disabled = false }) {
 
   return (
     <div className="photo-field">
-      <span className="input-label">Photo</span>
+      <label htmlFor={inputId} className="input-label">
+        {label}
+        {required && <span className="input-required" aria-hidden="true"> *</span>}
+      </label>
       <div className="photo-field-row">
         <Avatar src={photo} name={name} size={56} />
         <div className="photo-field-controls">
           <input
             ref={fileRef}
-            id="sf-photo"
+            id={inputId}
             type="file"
             accept="image/png, image/jpeg, image/webp"
             onChange={handleFileChange}
             disabled={disabled || isUploading}
-            aria-label="Photo"
+            aria-label={label}
+            aria-required={required ? 'true' : undefined}
             className="photo-file-input"
           />
           {photo && (
@@ -72,6 +92,7 @@ function PhotoUploadField({ photo, name, onChange, disabled = false }) {
             </button>
           )}
           {isUploading && <span className="input-helper-text">Uploading...</span>}
+          {!isUploading && helperText && <span className="input-helper-text">{helperText}</span>}
         </div>
       </div>
       {errorText && (

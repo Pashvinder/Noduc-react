@@ -12,6 +12,7 @@ import { getAllSemesterRecords } from '../services/semesterService.js';
 import { getRoleLabel } from '../utils/roleHome.js';
 import Avatar from '../components/Avatar.jsx';
 import BranchBreakdown from '../components/BranchBreakdown.jsx';
+import ProfilePhotoPrompt from '../components/ProfilePhotoPrompt.jsx';
 import AtRiskCard from '../components/admin/AtRiskCard.jsx';
 import DepartmentCgpaCard from '../components/admin/DepartmentCgpaCard.jsx';
 import Loader from '../components/Loader.jsx';
@@ -20,19 +21,19 @@ import EmptyState from '../components/EmptyState.jsx';
 import '../styles/Dashboard.css';
 
 function Dashboard() {
-  const { userName, role, isAdmin } = useAuth();
+  const { userName, role, canManage } = useAuth();
   const { students, isLoading, errorMessage, reloadStudents } = useStudents();
   const [semRecords, setSemRecords] = useState([]);
   const stats = useMemo(() => computeDashboardStats(students), [students]);
 
   useEffect(() => {
-    if (!isAdmin) return undefined;
+    if (!canManage) return undefined;
     let active = true;
     getAllSemesterRecords()
       .then((data) => { if (active) setSemRecords(data); })
       .catch(() => { if (active) setSemRecords([]); });
     return () => { active = false; };
-  }, [isAdmin, students]);
+  }, [canManage, students]);
 
   const recentStudents = useMemo(() => {
     const copy = [...students];
@@ -72,6 +73,8 @@ function Dashboard() {
           <ArrowRight size={16} />
         </Link>
       </header>
+
+      <ProfilePhotoPrompt />
 
       <div className="stats-grid">
         <article className="stat-tile">
@@ -123,12 +126,12 @@ function Dashboard() {
               </ul>
             )}
           </section>
-          {isAdmin && <AtRiskCard students={students} records={semRecords} />}
+          {canManage && <AtRiskCard students={students} records={semRecords} />}
         </div>
 
         <aside className="dashboard-aside">
           <BranchBreakdown items={branchBreakdown} />
-          {isAdmin && <DepartmentCgpaCard students={students} />}
+          {canManage && <DepartmentCgpaCard students={students} />}
           <section className="card dashboard-panel">
             <div className="panel-header"><h2>Workspace Tools</h2></div>
             <div className="quick-tools">

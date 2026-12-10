@@ -41,7 +41,7 @@ export function UnlinkedStudentNotice() {
       <form onSubmit={handleSubmit} className="card portal-panel" noValidate>
         <div>
           <h1>Complete your student profile</h1>
-          <p className="student-portal-meta">Fill in your academic details to unlock analytics and appear in the directory.</p>
+          <p className="student-portal-meta">Enter your Roll No. to link your student profile. Academic credentials and marks are managed by Admin or User.</p>
         </div>
         {error && <div className="login-alert login-alert-error" role="alert">{error}</div>}
         <StudentSignupFields details={details} onChange={setDetails} />

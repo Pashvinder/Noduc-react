@@ -1,11 +1,12 @@
 /*
- * Profile queries, student-claim RPC, and admin user management helpers.
+ * Profile queries, avatar updates, student-claim RPC, and admin user management helpers.
  * Course concept: Supabase RPC/REST queries, localStorage fallback, least-privilege checks.
  */
 import { supabase, isSupabaseConfigured } from './supabase.js';
 import { ensureDemoUsers, writeLocalUsers, toProfile } from './localAuthSeed.js';
 
 const PRESERVED_FALLBACK_KEYS = ['nodus_theme', 'nodus_db_users', 'nodus_students', 'nodus_db_semesters'];
+const PENDING_AVATAR_PREFIX = 'nodus_pending_avatar_';
 
 export function clearNodusStorageKeys() {
   try {
@@ -13,12 +14,34 @@ export function clearNodusStorageKeys() {
     for (let i = 0; i < keys.length; i += 1) {
       const key = keys[i];
       if (!key.startsWith('nodus_')) continue;
+      if (key.startsWith(PENDING_AVATAR_PREFIX)) continue;
       if (!isSupabaseConfigured && PRESERVED_FALLBACK_KEYS.includes(key)) continue;
       if (key === 'nodus_theme') continue;
       window.localStorage.removeItem(key);
     }
   } catch {
     // Ignore storage errors.
+  }
+}
+
+export function savePendingAvatar(email, dataUrl) {
+  if (!email || !dataUrl) return;
+  try {
+    window.localStorage.setItem(`${PENDING_AVATAR_PREFIX}${String(email).trim().toLowerCase()}`, dataUrl);
+  } catch {
+    // Ignore storage quota errors.
+  }
+}
+
+export function consumePendingAvatar(email) {
+  if (!email) return '';
+  const key = `${PENDING_AVATAR_PREFIX}${String(email).trim().toLowerCase()}`;
+  try {
+    const value = window.localStorage.getItem(key) || '';
+    if (value) window.localStorage.removeItem(key);
+    return value;
+  } catch {
+    return '';
   }
 }
 
@@ -88,4 +111,9 @@ export async function updateUserProfile(userId, changes) {
 
   if (error) throw new Error(error.message || 'Failed to update user profile.');
   return data;
+}
+
+export async function updateOwnAvatar(userId, avatarUrl) {
+  if (!userId) throw new Error('Not signed in');
+  return updateUserProfile(userId, { avatar_url: avatarUrl || '' });
 }

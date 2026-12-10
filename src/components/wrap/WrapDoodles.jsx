@@ -1,12 +1,13 @@
 /*
- * Notebook sticker doodles (star, scribble, arrow, pencil, cap, stamp) synced to music beat.
+ * Notebook sticker doodles (bulb, scribble, arrow, pencil, cap, stamp) synced to music beat.
  * Course concept: Inline decorative SVGs, aria-hidden accessibility, CSS transform rotation.
  */
 function DoodleSvg({ kind }) {
-  if (kind === 'star') {
+  if (kind === 'bulb') {
     return (
       <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M24 4 L28 19 L44 24 L28 29 L24 44 L20 29 L4 24 L20 19 Z" />
+        <path d="M17 31c-3-2.5-5-6.2-5-10.5a12 12 0 0 1 24 0c0 4.3-2 8-5 10.5l-1 4H18l-1-4Z" />
+        <path d="M19 39h10M21 43h6" />
       </svg>
     );
   }
@@ -52,7 +53,7 @@ function DoodleSvg({ kind }) {
 
 const SETS = [
   [
-    { kind: 'star', style: { top: '14%', right: '7%', '--sticker-rot': '12deg' } },
+    { kind: 'bulb', style: { top: '14%', right: '7%', '--sticker-rot': '12deg' } },
     { kind: 'scribble', style: { bottom: '12%', left: '6%', '--sticker-rot': '-8deg' } },
   ],
   [
@@ -62,7 +63,7 @@ const SETS = [
   [
     { kind: 'cap', style: { top: '14%', right: '6%', '--sticker-rot': '9deg' } },
     { kind: 'stamp', style: { bottom: '12%', left: '7%', '--sticker-rot': '-10deg' } },
-    { kind: 'star', style: { bottom: '24%', right: '10%', '--sticker-rot': '22deg' } },
+    { kind: 'bulb', style: { bottom: '24%', right: '10%', '--sticker-rot': '22deg' } },
   ],
 ];
 

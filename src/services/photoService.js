@@ -1,5 +1,5 @@
 /*
- * Uploads student profile photos to Supabase Storage or resizes locally via canvas.
+ * Uploads profile photos to Supabase Storage or resizes locally via canvas.
  * Course concept: FileReader API, HTML5 Canvas resizing, async/await, Supabase Storage.
  */
 import { supabase, isSupabaseConfigured } from './supabase.js';
@@ -33,6 +33,10 @@ function resizeWithCanvas(dataUrl) {
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(dataUrl);
+        return;
+      }
       ctx.drawImage(img, 0, 0, width, height);
 
       let result = canvas.toDataURL('image/jpeg', 0.8);
@@ -46,12 +50,17 @@ function resizeWithCanvas(dataUrl) {
   });
 }
 
-function readAsDataUrlFallback(file) {
+export function createPhotoPreviewDataUrl(file) {
+  const errorText = validatePhotoFile(file);
+  if (errorText) {
+    return Promise.reject(new Error(errorText));
+  }
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
-        const resized = await resizeWithCanvas(String(event.target.result || ''));
+        const rawUrl = String(event.target.result || '');
+        const resized = await resizeWithCanvas(rawUrl);
         resolve(resized);
       } catch (err) {
         reject(err);
@@ -62,6 +71,18 @@ function readAsDataUrlFallback(file) {
   });
 }
 
+export function dataUrlToFile(dataUrl, filename = 'avatar.jpg') {
+  const parts = String(dataUrl || '').split(',');
+  const mimeMatch = parts[0] && parts[0].match(/:(.*?);/);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+  const binary = window.atob(parts[1] || '');
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new File([bytes], filename, { type: mime });
+}
+
 export async function uploadPhoto(file) {
   const errorText = validatePhotoFile(file);
   if (errorText) {
@@ -69,7 +90,7 @@ export async function uploadPhoto(file) {
   }
 
   if (!isSupabaseConfigured || !supabase) {
-    return readAsDataUrlFallback(file);
+    return createPhotoPreviewDataUrl(file);
   }
 
   const ext = file.name && file.name.includes('.') ? file.name.split('.').pop() : 'jpg';

@@ -1,9 +1,9 @@
 /*
- * Students directory page with search, filter, sort, quick-view popup, and Admin CRUD.
+ * Students directory page with search, filter, sort, quick-view popup, and Admin/User management.
  * Course concept: useMemo, useCallback, Context API, Modal, role-based UI guards.
  */
 import { useState, useMemo, useCallback } from 'react';
-import { Plus, RotateCcw } from 'lucide-react';
+import { Plus, RotateCcw, FileSpreadsheet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useStudents } from '../context/StudentContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -14,6 +14,7 @@ import FilterBar from '../components/FilterBar.jsx';
 import StudentsTable from '../components/StudentsTable.jsx';
 import StudentQuickView from '../components/StudentQuickView.jsx';
 import StudentModals from '../components/StudentModals.jsx';
+import SemesterImportModal from '../components/admin/SemesterImportModal.jsx';
 import Pagination from '../components/Pagination.jsx';
 import Button from '../components/Button.jsx';
 import CsvImportButton from '../components/CsvImportButton.jsx';
@@ -25,7 +26,7 @@ import '../styles/Students.css';
 const PAGE_SIZE = 9;
 
 function Students() {
-  const { isAdmin } = useAuth();
+  const { canManage } = useAuth();
   const { students, isLoading, errorMessage, addStudent, updateStudent, deleteStudent, reloadStudents } = useStudents();
   const { showToast } = useToast();
 
@@ -36,6 +37,7 @@ function Students() {
   const [sortBy, setSortBy] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isSemImportOpen, setIsSemImportOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [viewingStudent, setViewingStudent] = useState(null);
   const [editingStudent, setEditingStudent] = useState(null);
@@ -91,6 +93,11 @@ function Students() {
     }
   }
 
+  async function handleSemestersImported(result) {
+    await reloadStudents();
+    showToast(`Imported ${result.importedCount} semester(s) for ${result.studentCount} student(s)`);
+  }
+
   const totalPages = Math.max(1, Math.ceil(filteredStudents.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
   const startIndex = (safePage - 1) * PAGE_SIZE;
@@ -105,9 +112,13 @@ function Students() {
           <h1>Students</h1>
           <p className="students-subtitle tabular-nums">Showing {showingFrom}–{showingTo} of {filteredStudents.length}</p>
         </div>
-        {isAdmin && (
+        {canManage && (
           <div className="students-toolbar">
-            <CsvImportButton onImport={handleCsvImport} onError={(msg) => showToast(msg, 'error')} />
+            <CsvImportButton label="Import Students" onImport={handleCsvImport} onError={(msg) => showToast(msg, 'error')} />
+            <Button variant="secondary" onClick={() => setIsSemImportOpen(true)}>
+              <FileSpreadsheet size={16} />
+              <span>Import Semesters</span>
+            </Button>
             <Button onClick={() => { setEditingStudent(null); setIsFormOpen(true); }}><Plus size={18} /><span>Add student</span></Button>
           </div>
         )}
@@ -128,7 +139,7 @@ function Students() {
         <EmptyState title="No students yet" description={hasActiveFilters ? 'Try clearing filters.' : 'Add a student to begin.'} />
       )}
       {!isLoading && !errorMessage && pagedStudents.length > 0 && (
-        <StudentsTable students={pagedStudents} isAdmin={isAdmin} onView={handleView} onEdit={handleEdit} onDelete={handleDelete} />
+        <StudentsTable students={pagedStudents} canEdit={canManage} onView={handleView} onEdit={handleEdit} onDelete={handleDelete} />
       )}
       <Pagination currentPage={safePage} totalPages={totalPages} onPageChange={setCurrentPage} />
       <StudentQuickView student={viewingStudent} onClose={() => setViewingStudent(null)} />
@@ -136,6 +147,12 @@ function Students() {
         isFormOpen={isFormOpen} editingStudent={editingStudent} isSubmitting={isSubmitting} onFormClose={closeForm}
         onFormSubmit={handleFormSubmit} deletingStudent={deletingStudent} onDeleteClose={() => setDeletingStudent(null)}
         onDeleteConfirm={confirmDelete}
+      />
+      <SemesterImportModal
+        isOpen={isSemImportOpen}
+        onClose={() => setIsSemImportOpen(false)}
+        students={students}
+        onImported={handleSemestersImported}
       />
     </section>
   );

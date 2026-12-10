@@ -68,6 +68,18 @@
   color: var(--text-on-primary);
 }
 
+.sem-tab-add {
+  border-style: dashed;
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.sem-tab-add:hover {
+  background-color: var(--accent-soft);
+  color: var(--primary);
+}
+
 .portal-kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

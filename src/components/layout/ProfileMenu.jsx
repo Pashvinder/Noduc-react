@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UserCog, LogOut } from 'lucide-react';
+import { UserCog, LogOut, Camera } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useStudents } from '../../context/StudentContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -52,6 +52,11 @@ function ProfileMenu() {
     }
   }
 
+  function handleOpenProfile() {
+    setIsOpen(false);
+    navigate(role === 'student' ? '/me/profile' : '/account');
+  }
+
   async function handleSwitchAccount() {
     await signOut();
     setIsOpen(false);
@@ -97,6 +102,15 @@ function ProfileMenu() {
             <span className="profile-menu-name">{displayName}</span>
             <span className="profile-menu-role">{roleText}</span>
           </div>
+          <button
+            type="button"
+            role="menuitem"
+            className="profile-menu-item"
+            onClick={handleOpenProfile}
+          >
+            <Camera size={15} aria-hidden="true" />
+            <span>Profile & Photo</span>
+          </button>
           <button
             type="button"
             role="menuitem"

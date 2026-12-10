@@ -3,7 +3,7 @@
  * Course concept: Async API call on user action, loading/error/retry states, privacy.
  */
 import { useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
 import { getStudyTips } from '../../services/groq.js';
 import Button from '../Button.jsx';
 import Loader from '../Loader.jsx';
@@ -33,7 +33,7 @@ function StudyTipsCard({ semester, weakSubjects, lowAttendance }) {
       <div className="panel-header">
         <h2>Study tips</h2>
         <Button variant="secondary" size="small" onClick={handleGetTips} disabled={isLoading}>
-          <Sparkles size={15} aria-hidden="true" />
+          <Lightbulb size={15} aria-hidden="true" />
           <span>{isLoading ? 'Loading...' : 'Get tips'}</span>
         </Button>
       </div>

@@ -1,12 +1,13 @@
 /*
- * Memoized table row for a single student with Avatar, quick-view trigger, and admin actions.
+ * Memoized table row for a single student with Avatar, quick-view trigger, and staff actions.
  * Course concept: React.memo, semantic HTML table cells, role-based UI guards.
  */
 import { memo } from 'react';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import Avatar from './Avatar.jsx';
 
-function StudentRow({ student, isAdmin = false, onView, onEdit, onDelete }) {
+function StudentRow({ student, isAdmin = false, canEdit = false, onView, onEdit, onDelete }) {
+  const showActions = Boolean(canEdit || isAdmin);
   return (
     <tr>
       <td>
@@ -28,7 +29,7 @@ function StudentRow({ student, isAdmin = false, onView, onEdit, onDelete }) {
           <Eye size={16} />
         </button>
       </td>
-      {isAdmin && (
+      {showActions && (
         <td className="col-action">
           <button
             type="button"
@@ -40,7 +41,7 @@ function StudentRow({ student, isAdmin = false, onView, onEdit, onDelete }) {
           </button>
         </td>
       )}
-      {isAdmin && (
+      {showActions && (
         <td className="col-action">
           <button
             type="button"

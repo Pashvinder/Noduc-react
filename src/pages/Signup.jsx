@@ -1,5 +1,5 @@
 /*
- * Signup page for Student, User, or Admin accounts with student profile onboarding.
+ * Signup page for Student, User, or Admin accounts with mandatory profile picture upload.
  * Course concept: Controlled forms, conditional onboarding fields, AuthContext signUp.
  */
 import { useState, useEffect, useMemo } from 'react';
@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { checkPassword } from '../utils/passwordValidator.js';
 import { getRoleHome } from '../utils/roleHome.js';
 import Input from '../components/Input.jsx';
+import PhotoUploadField from '../components/PhotoUploadField.jsx';
 import PasswordField from '../components/auth/PasswordField.jsx';
 import StudentSignupFields, {
   INITIAL_STUDENT_DETAILS,
@@ -28,6 +29,8 @@ function Signup() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [accountType, setAccountType] = useState('student');
+  const [avatarPreview, setAvatarPreview] = useState('');
+  const [avatarFile, setAvatarFile] = useState(null);
   const [studentDetails, setStudentDetails] = useState(INITIAL_STUDENT_DETAILS);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -46,9 +49,11 @@ function Signup() {
   const pwdCheck = useMemo(() => checkPassword(password, { email, fullName }), [password, email, fullName]);
   const isStudentType = accountType === 'student';
   const studentValid = !isStudentType || validateStudentDetails(studentDetails);
+  const hasAvatar = Boolean(avatarPreview);
   const canSubmit =
     Boolean(fullName.trim()) &&
     Boolean(email.trim()) &&
+    hasAvatar &&
     studentValid &&
     pwdCheck.allPassed &&
     password === confirmPassword &&
@@ -56,6 +61,10 @@ function Signup() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!hasAvatar) {
+      setErrorMessage('Profile picture is required.');
+      return;
+    }
     if (!canSubmit) return;
     setErrorMessage('');
     setInfoMessage('');
@@ -67,7 +76,8 @@ function Signup() {
         fullName.trim(),
         accountType,
         studentDetails.rollNo.trim(),
-        isStudentType ? studentDetails : null
+        isStudentType ? studentDetails : null,
+        { avatarFile, avatarPreview }
       );
       if (res.needsConfirmation) {
         setInfoMessage('Check your email to confirm');
@@ -99,6 +109,19 @@ function Signup() {
             {errorMessage && <div className="login-alert login-alert-error" role="alert">{errorMessage}</div>}
             <Input id="su-name" label="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full name" required />
             <Input id="su-email" label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" required />
+
+            <PhotoUploadField
+              inputId="su-photo"
+              label="Profile picture"
+              photo={avatarPreview}
+              name={fullName}
+              onChange={setAvatarPreview}
+              onFileSelect={setAvatarFile}
+              deferUpload
+              required
+              helperText="Required for all accounts (PNG, JPEG, or WebP, max 1 MB)"
+              disabled={isSubmitting}
+            />
 
             <fieldset className="login-type-fieldset">
               <legend className="input-label">Account type</legend>

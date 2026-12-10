@@ -7,7 +7,7 @@ import { Upload } from 'lucide-react';
 import { parseStudentsCsv } from '../utils/csv.js';
 import Button from './Button.jsx';
 
-function CsvImportButton({ onImport, onError }) {
+function CsvImportButton({ onImport, onError, label = 'Import CSV' }) {
   const fileInputRef = useRef(null);
 
   function handleFileChange(event) {
@@ -50,7 +50,7 @@ function CsvImportButton({ onImport, onError }) {
         onClick={() => fileInputRef.current && fileInputRef.current.click()}
       >
         <Upload size={16} />
-        <span>Import CSV</span>
+        <span>{label}</span>
       </Button>
     </>
   );

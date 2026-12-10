@@ -45,8 +45,13 @@ describe('StudentRow', () => {
     expect(screen.queryByLabelText('Delete Aarav Sharma')).not.toBeInTheDocument();
   });
 
-  it('shows edit and delete buttons for admin', () => {
+  it('shows edit and delete buttons for admin or staff User', () => {
     renderRow({ isAdmin: true, onEdit: () => {}, onDelete: () => {} });
+    expect(screen.getByLabelText('Edit Aarav Sharma')).toBeInTheDocument();
+    expect(screen.getByLabelText('Delete Aarav Sharma')).toBeInTheDocument();
+
+    cleanup();
+    renderRow({ canEdit: true, onEdit: () => {}, onDelete: () => {} });
     expect(screen.getByLabelText('Edit Aarav Sharma')).toBeInTheDocument();
     expect(screen.getByLabelText('Delete Aarav Sharma')).toBeInTheDocument();
   });

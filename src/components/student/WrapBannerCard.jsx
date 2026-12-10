@@ -3,7 +3,7 @@
  * Course concept: Conditional badge, React Router Link with return location state.
  */
 import { Link, useLocation } from 'react-router-dom';
-import { Play, Sparkles } from 'lucide-react';
+import { Play, Disc3 } from 'lucide-react';
 import '../../styles/WrapBanner.css';
 
 function WrapBannerCard({ studentId, latestSem, hasPending = false, isSelf = false }) {
@@ -18,7 +18,7 @@ function WrapBannerCard({ studentId, latestSem, hasPending = false, isSelf = fal
     <section className="wrap-banner-tile" aria-label="Nodus Wrapped">
       <div className="wrap-banner-copy">
         <div className="wrap-banner-title-row">
-          <Sparkles size={18} aria-hidden="true" />
+          <Disc3 size={18} aria-hidden="true" />
           <h2 className="wrap-banner-title">Your Sem {latestSem} Wrapped</h2>
           {hasPending && <span className="wrap-banner-tag">Preview</span>}
         </div>

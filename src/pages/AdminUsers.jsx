@@ -1,10 +1,9 @@
 /*
- * Admin Users page for managing user roles and linking student accounts.
- * Course concept: Admin role management, sorting unlinked accounts first, safety guards.
+ * Admin Users page for managing user account roles.
+ * Course concept: Admin role management, sorting newest accounts first, safety guards.
  */
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useStudents } from '../context/StudentContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { listAllProfiles, updateUserProfile } from '../services/profileService.js';
 import Loader from '../components/Loader.jsx';
@@ -15,7 +14,6 @@ import '../styles/AdminUsers.css';
 
 function AdminUsers() {
   const { user, refreshProfile } = useAuth();
-  const { students } = useStudents();
   const { showToast } = useToast();
   const [profiles, setProfiles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -40,16 +38,10 @@ function AdminUsers() {
   }, [loadProfiles]);
 
   const sortedProfiles = useMemo(() => {
-    return [...profiles].sort((a, b) => {
-      const aUnlinked = a.role === 'student' && !a.student_id ? 0 : 1;
-      const bUnlinked = b.role === 'student' && !b.student_id ? 0 : 1;
-      if (aUnlinked !== bUnlinked) return aUnlinked - bUnlinked;
-      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-    });
+    return [...profiles].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
   }, [profiles]);
 
   const adminCount = profiles.filter((p) => p.role === 'admin').length;
-  const unlinkedCount = profiles.filter((p) => p.role === 'student' && !p.student_id).length;
 
   async function handleRoleChange(row, nextRole) {
     if (user && row.id === user.id && row.role === 'admin' && nextRole !== 'admin' && adminCount <= 1) {
@@ -70,33 +62,14 @@ function AdminUsers() {
     }
   }
 
-  async function handleStudentLink(row, nextStudentId) {
-    setSavingId(row.id);
-    try {
-      const updated = await updateUserProfile(row.id, { student_id: nextStudentId || null });
-      setProfiles((prev) => prev.map((p) => (p.id === row.id ? updated : p)));
-      showToast(nextStudentId ? 'Student linked' : 'Student unlinked');
-    } catch (err) {
-      showToast(err.message || 'Link failed', 'error');
-    } finally {
-      setSavingId('');
-    }
-  }
-
   return (
     <section className="page-section">
       <header className="page-header">
         <div>
           <h1>Users</h1>
-          <p className="student-portal-meta">Manage account roles and student record links</p>
+          <p className="student-portal-meta">Manage account roles</p>
         </div>
       </header>
-
-      {unlinkedCount > 0 && (
-        <div className="users-unlinked-banner" role="status">
-          {unlinkedCount} unlinked student account(s) shown at top
-        </div>
-      )}
 
       {isLoading && <Loader message="Loading accounts..." />}
       {errorMessage && <ErrorMessage message={errorMessage} onRetry={loadProfiles} />}
@@ -112,7 +85,6 @@ function AdminUsers() {
                 <th scope="col">Name</th>
                 <th scope="col">Email</th>
                 <th scope="col">Role</th>
-                <th scope="col">Linked Student</th>
                 <th scope="col">Created</th>
               </tr>
             </thead>
@@ -121,12 +93,10 @@ function AdminUsers() {
                 <UserAccountRow
                   key={row.id}
                   row={row}
-                  students={students}
                   currentUserId={user ? user.id : ''}
                   adminCount={adminCount}
                   isSaving={savingId === row.id}
                   onRoleChange={handleRoleChange}
-                  onStudentLink={handleStudentLink}
                 />
               ))}
             </tbody>

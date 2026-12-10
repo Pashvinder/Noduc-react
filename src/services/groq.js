@@ -1,67 +1,91 @@
 /*
- * Groq API client using plain fetch for Career Predictor and Teammate Finder.
- * Course concept: Promises, async/await, fetch API, JSON parsing, env variables.
+ * Groq AI client calling the same-origin /api/groq server proxy so no API key is bundled in the browser.
+ * Course concept: Promises, async/await, fetch API, backend proxy, auth bearer token forwarding.
  */
-const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
-const GROQ_MODEL = 'llama-3.3-70b-versatile';
+import { supabase, isSupabaseConfigured } from './supabase.js';
 
-function getGroqKey() {
-  return import.meta.env.VITE_GROQ_KEY || import.meta.env.VITE_GROQ_API_KEY || '';
+const GROQ_PROXY_ENDPOINT = '/api/groq';
+
+async function getAccessToken({ forceRefresh = false } = {}) {
+  if (!isSupabaseConfigured || !supabase) {
+    return '';
+  }
+
+  if (forceRefresh) {
+    const { data } = await supabase.auth.refreshSession();
+    return data?.session?.access_token || '';
+  }
+
+  const { data } = await supabase.auth.getSession();
+  if (data?.session?.access_token) {
+    return data.session.access_token;
+  }
+
+  const { data: refreshed } = await supabase.auth.refreshSession();
+  return refreshed?.session?.access_token || '';
 }
 
-async function askGroqJson(prompt) {
-  const apiKey = getGroqKey();
-  if (!apiKey) {
-    throw new Error('Groq API key is missing. Set VITE_GROQ_KEY in your .env file.');
+async function sendProxyRequest(action, payload, token) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(GROQ_ENDPOINT, {
+  return fetch(GROQ_PROXY_ENDPOINT, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      messages: [
-        { role: 'system', content: 'Respond only with valid JSON.' },
-        { role: 'user', content: prompt },
-      ],
-      temperature: 0.4,
-      response_format: { type: 'json_object' },
-    }),
+    headers,
+    body: JSON.stringify({ action, payload }),
   });
+}
 
-  if (!response.ok) {
-    throw new Error(`Groq request failed (${response.status}).`);
+async function askGroqProxy(action, payload) {
+  let token = '';
+  if (isSupabaseConfigured && supabase) {
+    token = await getAccessToken();
+    if (!token) {
+      throw new Error('Please sign in to use AI features.');
+    }
   }
 
-  const data = await response.json();
-  const content = data.choices && data.choices[0] && data.choices[0].message
-    ? data.choices[0].message.content
-    : '';
+  let response = await sendProxyRequest(action, payload, token);
 
-  try {
-    return JSON.parse(content);
-  } catch {
+  if (response.status === 401 && isSupabaseConfigured && supabase) {
+    const refreshedToken = await getAccessToken({ forceRefresh: true });
+    if (refreshedToken) {
+      response = await sendProxyRequest(action, payload, refreshedToken);
+    }
+  }
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error((data && data.error) || `Groq request failed (${response.status}).`);
+  }
+
+  if (!data || typeof data !== 'object') {
     throw new Error('Groq returned an invalid JSON response.');
   }
+
+  return data;
 }
 
 export async function predictCareer(student) {
-  const skillsText = (student.skills || [])
-    .map((s) => `${s.name} (${s.level}%)`)
-    .join(', ');
+  const cleanStudent = {
+    name: student?.name || '',
+    branch: student?.branch || '',
+    semester: student?.semester,
+    cgpa: student?.cgpa,
+    projects: student?.projects || 0,
+    internships: student?.internships || 0,
+    skills: Array.isArray(student?.skills)
+      ? student.skills.map((s) => ({ name: s?.name || '', level: s?.level }))
+      : [],
+  };
 
-  const prompt = `Suggest 3 career roles and 3 skill gaps for this student.
-Name: ${student.name}, Branch: ${student.branch}, Semester: ${student.semester}, CGPA: ${student.cgpa}, Projects: ${student.projects || 0}, Internships: ${student.internships || 0}, Skills: ${skillsText || 'None listed'}.
-Return JSON: { "roles": [{ "title": "...", "reason": "..." }], "skillGaps": ["...", "...", "..."] }`;
-
-  return askGroqJson(prompt);
+  return askGroqProxy('predictCareer', { student: cleanStudent });
 }
 
 export async function findTeammates(projectIdea, students) {
-  const summaries = students.map((s) => ({
+  const summaries = (Array.isArray(students) ? students : []).map((s) => ({
     id: s.id,
     name: s.name,
     branch: s.branch,
@@ -70,20 +94,22 @@ export async function findTeammates(projectIdea, students) {
     skills: (s.skills || []).map((sk) => sk.name),
   }));
 
-  const prompt = `Pick the top 3 best-matching students for this project idea: "${projectIdea}".
-Students: ${JSON.stringify(summaries)}.
-Return JSON: { "matches": [{ "id": "...", "name": "...", "reason": "..." }] }`;
-
-  return askGroqJson(prompt);
+  return askGroqProxy('findTeammates', { projectIdea, students: summaries });
 }
 
 export async function getStudyTips({ semester, weakSubjects = [], lowAttendance = [] }) {
-  const weakList = weakSubjects.map((s) => `${s.name} (${s.total ?? 'pending'}/100)`).join(', ');
-  const attList = lowAttendance.map((s) => `${s.name} (${s.attendance}%)`).join(', ');
-  const prompt = `Give 3 short practical study tips for a semester ${semester} student.
-Weak subjects: ${weakList || 'None'}.
-Low attendance (<75%): ${attList || 'None'}.
-Return JSON: { "tips": ["...", "...", "..."] }`;
+  const cleanWeak = (Array.isArray(weakSubjects) ? weakSubjects : []).map((s) => ({
+    name: s?.name || '',
+    total: s?.total ?? null,
+  }));
+  const cleanAtt = (Array.isArray(lowAttendance) ? lowAttendance : []).map((s) => ({
+    name: s?.name || '',
+    attendance: s?.attendance,
+  }));
 
-  return askGroqJson(prompt);
+  return askGroqProxy('getStudyTips', {
+    semester,
+    weakSubjects: cleanWeak,
+    lowAttendance: cleanAtt,
+  });
 }

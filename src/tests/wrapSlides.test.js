@@ -53,7 +53,7 @@ describe('buildWrapSlides', () => {
       expect(slides[i].palette).not.toBe(slides[i - 1].palette);
     }
     expect(slides[slides.length - 1].durationMs).toBe(0);
-    expect(slides[slides.length - 1].data.musicTitle).toBe('Dance Playful Night');
+    expect(slides[slides.length - 1].data.musicTitle).toBe('Bandeya Rey Bandeya');
   });
 
   it('skips class standing when classStats is null or below MIN_CLASS_SIZE', () => {

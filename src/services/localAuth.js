@@ -1,6 +1,6 @@
 /*
  * LocalStorage fallback auth service when Supabase env keys are absent (demo only).
- * Course concept: Async auth flows, salted SHA-256 verification, automatic student creation.
+ * Course concept: Async auth flows, salted SHA-256 verification, pending student linking.
  */
 import sampleStudents from '../utils/sampleStudents.js';
 import { normalizeAccountType } from '../utils/roleHome.js';
@@ -72,7 +72,12 @@ export async function localSignIn(email, password) {
   let claimFailed = false;
   if (record.role === 'student' && !record.student_id) {
     if (record.pendingStudent && record.pendingStudent.rollNo) {
-      await onboardStudentLocal({ userId: record.id, fullName: record.full_name, email: record.email, details: record.pendingStudent });
+      await onboardStudentLocal({
+        userId: record.id,
+        fullName: record.full_name,
+        email: record.email,
+        details: { ...record.pendingStudent, photo: record.avatar_url || record.pendingStudent.photo || '' },
+      });
     } else if (record.pendingRollNo) {
       const claimedId = await localClaimStudent(record.id, record.pendingRollNo);
       if (!claimedId) claimFailed = true;
@@ -83,7 +88,15 @@ export async function localSignIn(email, password) {
   return { user: toUser(fresh), profile: toProfile(fresh), claimFailed };
 }
 
-export async function localSignUp({ email, password, fullName, accountType, rollNo, studentDetails = null }) {
+export async function localSignUp({
+  email,
+  password,
+  fullName,
+  accountType,
+  rollNo,
+  studentDetails = null,
+  avatarPreview = '',
+}) {
   const users = await ensureDemoUsers();
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (users.some((u) => String(u.email).toLowerCase() === cleanEmail)) {
@@ -91,7 +104,10 @@ export async function localSignUp({ email, password, fullName, accountType, roll
   }
 
   const safeRole = normalizeAccountType(accountType);
-  const details = safeRole === 'student' ? normalizeStudentDetails({ ...(studentDetails || {}), rollNo: studentDetails?.rollNo || rollNo }) : null;
+  const photoUrl = String(avatarPreview || (studentDetails && studentDetails.photo) || '').trim();
+  const details = safeRole === 'student'
+    ? normalizeStudentDetails({ ...(studentDetails || {}), rollNo: studentDetails?.rollNo || rollNo, photo: photoUrl })
+    : null;
 
   if (safeRole === 'student' && details && details.rollNo) {
     const conflict = readStudentsForClaim().find(
@@ -108,7 +124,7 @@ export async function localSignUp({ email, password, fullName, accountType, roll
     email: cleanEmail,
     role: safeRole,
     student_id: null,
-    avatar_url: '',
+    avatar_url: photoUrl,
     pendingRollNo: safeRole === 'student' && details ? details.rollNo : '',
     pendingStudent: safeRole === 'student' ? details : null,
     salt,

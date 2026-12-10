@@ -1,15 +1,21 @@
 /*
  * Table row for a single user account on the Admin Users page.
- * Course concept: Extracted row component, role dropdown, student linking select.
+ * Course concept: Extracted row component, Avatar display, inline role dropdown.
  */
-function UserAccountRow({ row, students, currentUserId, adminCount, isSaving, onRoleChange, onStudentLink }) {
-  const isUnlinked = row.role === 'student' && !row.student_id;
+import Avatar from '../Avatar.jsx';
+
+function UserAccountRow({ row, currentUserId, adminCount, isSaving, onRoleChange }) {
   const isLastSelfAdmin = Boolean(currentUserId && row.id === currentUserId && row.role === 'admin' && adminCount <= 1);
   const label = row.full_name || row.email || 'user';
 
   return (
-    <tr className={isUnlinked ? 'users-row-unlinked' : undefined}>
-      <td>{row.full_name || 'User'}</td>
+    <tr>
+      <td>
+        <div className="users-name-cell">
+          <Avatar src={row.avatar_url} name={label} size={32} />
+          <span>{row.full_name || 'User'}</span>
+        </div>
+      </td>
       <td>{row.email || '-'}</td>
       <td>
         <select
@@ -24,20 +30,6 @@ function UserAccountRow({ row, students, currentUserId, adminCount, isSaving, on
           <option value="student">Student</option>
         </select>
         {isLastSelfAdmin && <span className="goal-note"> (Last admin)</span>}
-      </td>
-      <td>
-        <select
-          aria-label={`Linked student for ${label}`}
-          className="users-inline-select"
-          value={row.student_id || ''}
-          disabled={isSaving || row.role !== 'student'}
-          onChange={(e) => onStudentLink(row, e.target.value)}
-        >
-          <option value="">Unlinked</option>
-          {students.map((st) => (
-            <option key={st.id} value={st.id}>{st.name} ({st.rollNo})</option>
-          ))}
-        </select>
       </td>
       <td className="tabular-nums">
         {row.created_at ? new Date(row.created_at).toLocaleDateString('en-IN') : '-'}

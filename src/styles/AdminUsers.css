@@ -51,3 +51,9 @@
   font-size: var(--text-sm);
   font-weight: 600;
 }
+
+.users-name-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
